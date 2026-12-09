@@ -10,6 +10,7 @@ Pick a handoff TCP with a Stream Deck + dial, then type it with one key. Built f
 | **TCP Selector** dial: press | Type the selected TCP |
 | **TCP Selector** strip: tap | Jump back to the first TCP |
 | **HO** key | Type the selected TCP (the key shows which one) |
+| **PO** key | Type the selected TCP followed by `*` for a point out, e.g. `5W*` |
 
 Settings (click either action in the Stream Deck app):
 
@@ -17,7 +18,7 @@ Settings (click either action in the Stream Deck app):
 - **Go back to the first TCP after each handoff**
 - **Delay between keystrokes** (default 10 ms)
 
-The list and current selection are shared by every dial and HO key and survive restarts.
+The list and current selection are shared by every dial, HO key and PO key, and survive restarts.
 
 ## Install
 
@@ -25,7 +26,7 @@ The list and current selection are shared by every dial and HO key and survive r
 .\build.ps1
 ```
 
-Then double-click `TCP-Handoff.streamDeckPlugin`. In Stream Deck 7, dial actions are under the **Dials** tab of the actions list; the HO key is under **Keys**.
+Then double-click `TCP-Handoff.streamDeckPlugin`. In Stream Deck 7, dial actions are under the **Dials** tab of the actions list; the HO and PO keys are under **Keys**.
 
 Requirements: Windows 10/11, Stream Deck 6.5+ (it uses the Node.js 24 runtime that ships with Stream Deck), and the .NET Framework 4.x C# compiler that comes with Windows (used by `build.ps1`).
 

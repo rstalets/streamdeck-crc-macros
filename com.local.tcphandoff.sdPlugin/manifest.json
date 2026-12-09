@@ -3,7 +3,7 @@
   "Name": "TCP Handoff",
   "Author": "local",
   "Description": "Pick a handoff TCP with a dial, type it with a key. For VATSIM controlling.",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "SDKVersion": 2,
   "CodePath": "bin/plugin.js",
   "Icon": "imgs/plugin",
@@ -38,6 +38,16 @@
       "Icon": "imgs/action-key",
       "Controllers": ["Keypad"],
       "States": [{ "Image": "imgs/key", "ShowTitle": false }],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.local.tcphandoff.po",
+      "Name": "PO (type selected TCP + *)",
+      "Tooltip": "Types the TCP selected on the TCP Selector dial followed by * (point out), e.g. 5W*.",
+      "Icon": "imgs/action-po",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/po", "ShowTitle": false }],
       "PropertyInspectorPath": "pi/settings.html",
       "SupportedInMultiActions": true
     }

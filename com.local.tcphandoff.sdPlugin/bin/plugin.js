@@ -1,6 +1,7 @@
 // TCP Handoff - Stream Deck plugin
 // Dial: rotate to pick a TCP, press to type it.
 // Key ("HO"): types whatever TCP the dial has selected.
+// Key ("PO"): types the selected TCP followed by "*" (point out).
 "use strict";
 const path = require("path");
 const fs = require("fs");
@@ -17,6 +18,9 @@ const log = (m) => { try { fs.appendFileSync(LOG, `${new Date().toISOString()} $
 
 const DIAL = "com.local.tcphandoff.dial";
 const KEY = "com.local.tcphandoff.key";
+const PO = "com.local.tcphandoff.po";
+const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
+const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP
 
 const DEFAULTS = { tcps: "C25\n6G\n5W", index: 0, resetAfter: false, delay: 10 };
 let settings = { ...DEFAULTS };
@@ -52,11 +56,11 @@ function saveSoon() {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-function keySvg(label) {
+function keySvg(header, label) {
   const size = label.length <= 3 ? 52 : label.length <= 5 ? 36 : 24;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
 <rect width="144" height="144" rx="16" fill="#10233f"/>
-<text x="72" y="34" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#7fb2ff" text-anchor="middle">HO</text>
+<text x="72" y="34" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#7fb2ff" text-anchor="middle">${esc(header)}</text>
 <text x="72" y="${92 + size / 4}" font-family="Consolas, Segoe UI, Arial" font-size="${size}" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(label)}</text>
 </svg>`;
   return "data:image/svg+xml;charset=utf8," + encodeURIComponent(svg);
@@ -80,16 +84,17 @@ function render() {
           pos: `${c.i + 1}/${n}`,
         },
       });
-    } else if (action === KEY) {
-      send({ event: "setImage", context, payload: { image: keySvg(c ? c.entry.label : "—"), target: 0 } });
+    } else if (KEY_HEADERS[action]) {
+      const label = c ? c.entry.label + (SUFFIX[action] || "") : "—";
+      send({ event: "setImage", context, payload: { image: keySvg(KEY_HEADERS[action], label), target: 0 } });
     }
   }
 }
 
-function handoff(context) {
+function handoff(context, suffix = "") {
   const c = current();
   if (!c) { send({ event: "showAlert", context }); return; }
-  execFile(TYPER, [c.entry.text, String(settings.delay ?? 10)], { windowsHide: true }, (err) => {
+  execFile(TYPER, [c.entry.text + suffix,String(settings.delay ?? 10)], { windowsHide: true }, (err) => {
     if (err) { log(`typer failed: ${err.message}`); send({ event: "showAlert", context }); }
   });
   if (settings.resetAfter && settings.index !== 0) {
@@ -119,7 +124,7 @@ function onMessage(msg) {
     }
     case "dialDown":
     case "keyDown":
-      handoff(context);
+      handoff(context, SUFFIX[action] || "");
       break;
     case "touchTap":
       // Tap the strip to jump back to the first TCP in the list.
