@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", sans-serif; margin: 0; padding: 8px 12px; }
+  label { display: block; margin: 10px 0 4px; color: #bbb; }
+  textarea, input[type=number] { width: 100%; box-sizing: border-box; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 3px; padding: 6px; font: 13px Consolas, monospace; }
+  textarea { height: 150px; resize: vertical; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .row input[type=checkbox] { margin: 0; }
+  .hint { color: #8d8d8d; font-size: 11px; line-height: 1.45; margin-top: 6px; }
+  code { color: #9cc4ff; }
+</style>
+</head>
+<body>
+  <label for="tcps">Handoff TCPs (one per line, in dial order)</label>
+  <textarea id="tcps" spellcheck="false"></textarea>
+  <div class="hint">
+    <code>6G</code> types 6G. <code>Getty=6G</code> shows "Getty" but types 6G.<br>
+    Keys: <code>{ENTER}</code> <code>{SPACE}</code> <code>{TAB}</code> <code>{ESC}</code> <code>{F1}</code>–<code>{F12}</code>. <code>*</code> types Shift+8.<br>
+    Shared by every TCP Selector dial and HO key.
+  </div>
+  <div class="row"><input type="checkbox" id="resetAfter"><label for="resetAfter" style="margin:0">Go back to the first TCP after each handoff</label></div>
+  <label for="delay">Delay between keystrokes (ms)</label>
+  <input type="number" id="delay" min="0" max="200" step="5">
+
+<script>
+  let ws, uuid, timer;
+  const $ = (id) => document.getElementById(id);
+
+  function push() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      ws.send(JSON.stringify({
+        event: "sendToPlugin",
+        action: window.actionUUID,
+        context: uuid,
+        payload: { tcps: $("tcps").value, resetAfter: $("resetAfter").checked, delay: Math.max(0, parseInt($("delay").value || "10", 10)) }
+      }));
+    }, 400);
+  }
+
+  window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, info, actionInfo) {
+    uuid = inUUID;
+    try { window.actionUUID = JSON.parse(actionInfo).action; } catch (e) {}
+    ws = new WebSocket("ws://127.0.0.1:" + port);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ event: registerEvent, uuid }));
+      ws.send(JSON.stringify({ event: "getGlobalSettings", context: uuid }));
+    };
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.event === "didReceiveGlobalSettings") {
+        const s = m.payload.settings || {};
+        if (document.activeElement !== $("tcps")) $("tcps").value = s.tcps ?? "C25\n6G\n5W";
+        $("resetAfter").checked = !!s.resetAfter;
+        $("delay").value = s.delay ?? 10;
+      }
+    };
+  };
+
+  ["tcps", "delay"].forEach((id) => $(id).addEventListener("input", push));
+  $("resetAfter").addEventListener("change", push);
+</script>
+</body>
+</html>

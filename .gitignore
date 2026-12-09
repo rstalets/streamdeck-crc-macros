@@ -1,0 +1,4 @@
+# Build outputs (run build.ps1)
+*.streamDeckPlugin
+com.local.tcphandoff.sdPlugin/bin/typer.exe
+*.log

@@ -1,0 +1,45 @@
+{
+  "UUID": "com.local.tcphandoff",
+  "Name": "TCP Handoff",
+  "Author": "local",
+  "Description": "Pick a handoff TCP with a dial, type it with a key. For VATSIM controlling.",
+  "Version": "1.0.0.0",
+  "SDKVersion": 2,
+  "CodePath": "bin/plugin.js",
+  "Icon": "imgs/plugin",
+  "Category": "TCP Handoff",
+  "CategoryIcon": "imgs/category",
+  "Nodejs": { "Version": "24", "Debug": "disabled" },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Software": { "MinimumVersion": "6.5" },
+  "Actions": [
+    {
+      "UUID": "com.local.tcphandoff.dial",
+      "Name": "TCP Selector (dial)",
+      "Tooltip": "Rotate to choose a handoff TCP. Press the dial to type it.",
+      "Icon": "imgs/action-dial",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "layouts/dial.json",
+        "TriggerDescription": {
+          "Rotate": "Choose TCP",
+          "Push": "Type selected TCP",
+          "Touch": "Back to first TCP"
+        }
+      },
+      "States": [{ "Image": "imgs/key" }],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": false
+    },
+    {
+      "UUID": "com.local.tcphandoff.key",
+      "Name": "HO (type selected TCP)",
+      "Tooltip": "Types the TCP currently selected on the TCP Selector dial.",
+      "Icon": "imgs/action-key",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/key", "ShowTitle": false }],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    }
+  ]
+}
