@@ -16,10 +16,10 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Same major version as the runtime Stream Deck runs the plugin with (manifest "Nodejs").
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -41,7 +41,7 @@ jobs:
             throw "Tag v$tag doesn't match manifest Version $manifest. Bump manifest.json before tagging."
           }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: CRC-Macros
           path: CRC-Macros.streamDeckPlugin
@@ -54,7 +54,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: CRC-Macros
 
