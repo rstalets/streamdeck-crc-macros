@@ -2,7 +2,23 @@
 
 Stream Deck plugin (`com.ryanstalets.crcmacros`) for VATSIM controlling in CRC. Keys focus CRC's STARS window and type commands; a dial picks handoff TCPs, auto-filled from CRC's files plus the vNAS live feed. See README.md for user-facing behaviour.
 
-The owner controls on VATSIM (ZLA) and plays games with anti-cheat. **No AutoHotKey, no keyboard hooks, no long-running background processes.** Keystrokes come only from `typer.exe`, which runs per key press and exits.
+The owner (GitHub `rstalets`, Marketplace organization handle `ryanstalets`) controls on VATSIM (ZLA) and plays games with anti-cheat. **No AutoHotKey, no keyboard hooks, no long-running background processes.** Keystrokes come only from `typer.exe`, which runs per key press and exits.
+
+## Status
+
+- **Released on GitHub:** v0.1.0 is published on GitHub Releases (`rstalets/streamdeck-crc-macros`, still a **private** repo). Testers can't download releases until the owner either makes the repo public or adds them as collaborators; that decision is open.
+- **The owner's own deck** runs the released plugin. Its Controlling profile holds the TCP Selector on dial 4, HO, PO, and 16 Type in STARS keys (V, H, 0–9, ENT, \*J, \*T, RUN DOWN).
+- **Elgato Marketplace:** planned for v1.0.0. Not done yet:
+  - The plugin icon must be 256/512 px (it's 144/288 now).
+  - Validate and pack with Elgato's CLI (`streamdeck pack`).
+  - Check the "CRC" name and the use of the vNAS live feed with the vNAS team.
+  - Ask Elgato (maker@elgato.com) about shipping an unsigned `typer.exe`.
+- **Work on `main` directly.** CI runs on every push. There are no feature branches or PRs.
+
+## Docs
+
+- **README.md is for people installing the plugin.** Keep it in plain language, with install-from-Releases steps and a short developer section at the end. Don't mention AutoHotKey, anti-cheat, or internal history such as old names or IDs.
+- **CLAUDE.md is for working on the code.**
 
 ## Layout
 
@@ -27,7 +43,7 @@ Node isn't on PATH; use the one bundled with Stream Deck. Plain PowerShell has s
 
 Build before testing: `test/typer.test.js` runs the real `typer.exe --dry`.
 
-To install, run `Start-Process .\CRC-Macros.streamDeckPlugin` in the user's terminal (`run_in_terminal`). Stream Deck then shows an Install dialog that someone has to click. Never copy files into `%APPDATA%\Elgato\StreamDeck` from this app: its writes there are virtualized and Stream Deck won't see them. Anything that must write Stream Deck files goes through the user's terminal.
+To install a local build, run `Start-Process .\CRC-Macros.streamDeckPlugin` in the user's terminal (`run_in_terminal`). To install a release, first download it with `gh release download vX.Y.Z --repo rstalets/streamdeck-crc-macros`. Stream Deck then shows an Install dialog that someone has to click. Never copy files into `%APPDATA%\Elgato\StreamDeck` from this app: its writes there are virtualized and Stream Deck won't see them. Anything that must write Stream Deck files goes through the user's terminal.
 
 ## Release rules
 
@@ -62,4 +78,5 @@ To install, run `Start-Process .\CRC-Macros.streamDeckPlugin` in the user's term
 - **Re-derive state on every check; never wait for a CRC event.** The plugin scans `%LOCALAPPDATA%\CRC\Logs\Log*.txt` backwards, across days, for the last session start or end line. It gets the ARTCC from the profile file named in the log, and checks that `CRC.exe` is running. This is what makes restarts and profile switches mid-session work.
 - **Observer sessions count as on position.** The owner tests while observing.
 - **Test mode ("Test as position") only changes your position.** Who's online still comes from the live feed.
-- **Still open:** handoff typing formats for other STARS facilities and for Center (ERAM). Center positions fall back to the manual list. Confirm formats with the owner before automating them.
+- **Other STARS facilities are left out.** `roster.js` skips positions in other STARS facilities, e.g. NZY or RIV when you're at SCT.
+- **Center positions fall back to the manual list.** The ERAM handoff format isn't automated. Confirm typing formats with the owner before automating either.
