@@ -59,6 +59,9 @@
   </div>
 
   <h3>Typing</h3>
+  <label for="focusTitle">First bring this CRC window to the front (title contains)</label>
+  <input type="text" id="focusTitle" spellcheck="false" placeholder="empty = type into whatever has focus">
+  <div class="hint"><code>STARS</code> matches "CRC : 1 : STARS : SBA-1S". If that window isn't open, nothing is typed and the strip says so.</div>
   <div class="row"><input type="checkbox" id="resetAfter"><label for="resetAfter">Go back to the first TCP after each handoff</label></div>
   <label for="delay">Delay between keystrokes (ms)</label>
   <input type="number" id="delay" min="0" max="200" step="5">
@@ -66,10 +69,10 @@
 <script>
   let ws, uuid, timer;
   const $ = (id) => document.getElementById(id);
-  const TEXT = ["tcps", "pinned", "centerPrefix", "testCallsign", "delay"];
+  const TEXT = ["tcps", "pinned", "centerPrefix", "testCallsign", "delay", "focusTitle"];
   const CHECK = ["resetAfter", "includeTowers", "includeCenter"];
   const SELECT = ["mode", "towerScope"];
-  const DEF = { mode: "auto", tcps: "C25\n6G\n5W", pinned: "", includeTowers: true, towerScope: "area", includeCenter: true, centerPrefix: "C", testCallsign: "", resetAfter: false, delay: 10 };
+  const DEF = { mode: "auto", tcps: "C25\n6G\n5W", pinned: "", includeTowers: true, towerScope: "area", includeCenter: true, centerPrefix: "C", testCallsign: "", resetAfter: false, delay: 10, focusTitle: "STARS" };
 
   function push() {
     document.body.classList.toggle("manual", $("mode").value === "manual");

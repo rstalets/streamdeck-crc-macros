@@ -54,7 +54,9 @@ Click the dial or either key in the Stream Deck app. The panel shows what the pl
 - **Mode:** Auto or Manual.
 - **Auto options:** include tower TCPs on TRACON (towers in your area or every tower in your TRACON), include Center sectors, the Center prefix, **pinned TCPs** (always on the dial in Auto), and **test as position** (pretend to be a callsign such as `SAN_TWR`, so you can test without connecting).
 - **Manual list:** one per line, in dial order. `6G` types 6G; `Getty=6G` shows "Getty" and types 6G. Special keys: `{ENTER}` `{SPACE}` `{TAB}` `{ESC}` `{BACKSPACE}` `{F1}`–`{F12}`. `*` is typed as Shift+8. Letters are sent unshifted, the same as SuperMacro's `{{G}}`. Used in Manual mode and whenever Auto can't work.
-- **Typing:** go back to the first TCP after each handoff; delay between keystrokes (default 10 ms).
+- **Typing:** first bring a CRC window to the front, matched by title (default `STARS`, which matches e.g. `CRC : 1 : STARS : SBA-1S`; empty = type into whatever has focus); go back to the first TCP after each handoff; delay between keystrokes (default 10 ms).
+
+  With a title set, HO/PO find the most recently used visible CRC.exe window whose title contains it and focus it before typing. If there is no such window, or it can't be brought to the front, **nothing is typed** and the strip shows `NO CRC STARS WINDOW` / `CAN'T FOCUS CRC`, so keystrokes never land in another app (like a game).
 
 ## Install
 
@@ -81,7 +83,7 @@ Fixtures are the ZLA ARTCC data and a real vNAS feed snapshot with names and CID
 - `bin/engine.js`: decides what's on the dial (auto list or manual fallback), the selection, and the status line.
 - `bin/crc.js`: reads CRC's logs, profiles and ARTCC data; checks whether CRC.exe is running.
 - `bin/roster.js`: pure logic that turns ARTCC data + the live feed into the ordered TCP list.
-- `src/typer.cs` → `bin/typer.exe`: a tiny helper the plugin runs on each handoff. It types the text into the focused window with the Win32 `SendInput` API (the same API BarRaider SuperMacro uses), then exits.
+- `src/typer.cs` → `bin/typer.exe`: a tiny helper the plugin runs on each handoff. It optionally brings the matching CRC window to the front, then types the text with the Win32 `SendInput` API (the same API BarRaider SuperMacro uses), then exits.
 - `pi/settings.html`: the settings panel. `layouts/strip.json`: the touch strip layout, which is a single full-size image (`canvas`) that the plugin redraws in one piece.
 
 ## Troubleshooting

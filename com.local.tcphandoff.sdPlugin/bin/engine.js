@@ -22,6 +22,7 @@ const DEFAULTS = {
   testCallsign: "",      // pretend to be this position (e.g. SAN_TWR)
   resetAfter: false,
   delay: 10,
+  focusTitle: "STARS",   // bring the CRC window whose title contains this to the front first ("" = don't)
   selected: "",          // label of the selected TCP
 };
 

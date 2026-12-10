@@ -104,14 +104,24 @@ function refresh(force = false) {
 function handoff(context, suffix = "") {
   const c = engine.current();
   if (!c) { send({ event: "showAlert", context }); return; }
-  execFile(TYPER, [c.entry.text + suffix, String(engine.settings.delay ?? 10)], { windowsHide: true }, (err) => {
-    if (err) { log(`typer failed: ${err.message}`); send({ event: "showAlert", context }); }
+  const focusTitle = String(engine.settings.focusTitle ?? "").trim();
+  execFile(TYPER, [c.entry.text + suffix, String(engine.settings.delay ?? 10), focusTitle], { windowsHide: true }, (err) => {
+    if (err) {
+      // typer.exe exit codes: 2 = no matching CRC window, 3 = couldn't bring it to the front.
+      // In both cases it typed nothing, so keystrokes never land in another app.
+      const why = err.code === 2 ? `NO CRC ${focusTitle.toUpperCase()} WINDOW` : err.code === 3 ? "CAN'T FOCUS CRC" : "TYPING FAILED";
+      log(`typer: ${why} (${err.message.split("\n")[0]})`);
+      engine.flash = { text: why, until: Date.now() + 6000 };
+      send({ event: "showAlert", context });
+      render();
+      return;
+    }
+    if (engine.settings.resetAfter && c.i !== 0) {
+      engine.selectFirst();
+      saveSoon();
+      render();
+    }
   });
-  if (engine.settings.resetAfter && c.i !== 0) {
-    engine.selectFirst();
-    saveSoon();
-    render();
-  }
 }
 
 function onMessage(msg) {
