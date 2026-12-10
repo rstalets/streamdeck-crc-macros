@@ -121,15 +121,25 @@ function handoff(context, suffix = "") {
 
 function onMessage(msg) {
   const { event, action, context, payload } = msg;
+  if (event === "willAppear" || event === "willDisappear") {
+    const co = payload?.coordinates;
+    log(`${event} ${String(action).split(".").pop()} ${context.slice(0, 8)} @${co ? co.column + "," + co.row : "?"}`);
+  }
   switch (event) {
     case "willAppear":
       contexts.set(context, action);
       lastSent.delete(context);
       // Coming back from another profile/page: show what we have, then refresh if stale.
       render();
+      // Stream Deck can drop the first update to a freshly placed/moved dial on the device
+      // (the app shows it, the hardware strip doesn't), so send it again once it's settled.
+      for (const ms of [400, 1500]) setTimeout(() => { if (contexts.has(context)) { lastSent.delete(context); render(); } }, ms);
       if (Date.now() - engine.lastRefreshAt > FEED_EVERY_MS) refresh(true);
       break;
     case "willDisappear":
+      // Best effort only: Stream Deck mostly ignores this. What actually stops stale copies
+      // on the hardware strip after a move is the full-size background in layouts/strip.json.
+      if (contexts.get(context) === DIAL) send({ event: "setFeedback", context, payload: { title: "", pos: "", value: "", sub: "", hint: "" } });
       contexts.delete(context);
       lastSent.delete(context);
       break;
@@ -186,7 +196,13 @@ function connect() {
 }
 
 // Only does work while one of our actions is on screen.
-setInterval(() => { if (contexts.size) refresh(false); else if (engine.flashText()) render(); }, TICK_MS);
+// Every 30 s, redraw everything even if unchanged, in case the device missed an update.
+let ticks = 0;
+setInterval(() => {
+  if (!contexts.size) return;
+  if (++ticks % 6 === 0) lastSent.clear();
+  refresh(false);
+}, TICK_MS);
 
 if (typeof WebSocket === "undefined") log("This Node.js has no built-in WebSocket; need Node 22+.");
 else connect();

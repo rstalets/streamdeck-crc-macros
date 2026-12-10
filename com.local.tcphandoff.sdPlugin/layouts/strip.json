@@ -1,10 +1,18 @@
 {
-  "id": "com.local.tcphandoff.layout.v2",
+  "id": "com.local.tcphandoff.strip",
   "items": [
+    {
+      "key": "background",
+      "type": "pixmap",
+      "rect": [0, 0, 200, 100],
+      "zOrder": 0,
+      "value": "imgs/strip-bg.svg"
+    },
     {
       "key": "title",
       "type": "text",
-      "rect": [6, 3, 150, 16],
+      "rect": [8, 4, 148, 16],
+      "zOrder": 10,
       "font": { "size": 12, "weight": 600 },
       "alignment": "left",
       "text-overflow": "ellipsis",
@@ -13,7 +21,8 @@
     {
       "key": "pos",
       "type": "text",
-      "rect": [158, 3, 36, 16],
+      "rect": [158, 4, 34, 16],
+      "zOrder": 10,
       "font": { "size": 11, "weight": 400 },
       "alignment": "right",
       "color": "#8a8a8a"
@@ -22,6 +31,7 @@
       "key": "value",
       "type": "text",
       "rect": [4, 20, 192, 40],
+      "zOrder": 10,
       "font": { "size": 34, "weight": 700 },
       "alignment": "center",
       "color": "#ffffff"
@@ -30,6 +40,7 @@
       "key": "sub",
       "type": "text",
       "rect": [4, 62, 192, 17],
+      "zOrder": 10,
       "font": { "size": 13, "weight": 400 },
       "alignment": "center",
       "text-overflow": "ellipsis",
@@ -38,7 +49,8 @@
     {
       "key": "hint",
       "type": "text",
-      "rect": [4, 81, 192, 17],
+      "rect": [4, 80, 192, 16],
+      "zOrder": 10,
       "font": { "size": 12, "weight": 400 },
       "alignment": "center",
       "color": "#8a8a8a"
