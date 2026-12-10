@@ -1,4 +1,4 @@
-// TCP Handoff - Stream Deck plugin
+// CRC Macros - Stream Deck plugin (internal id: com.local.tcphandoff)
 // Dial: rotate to pick a TCP, press to type it, tap the strip to go back to the first.
 // Key ("HO"): types whatever TCP the dial has selected.
 // Key ("PO"): types the selected TCP followed by "*" (point out).
@@ -28,14 +28,14 @@ const log = (m) => {
 const DIAL = "com.local.tcphandoff.dial";
 const KEY = "com.local.tcphandoff.key";
 const PO = "com.local.tcphandoff.po";
-const TYPE = "com.local.tcphandoff.type";      // "Type in CRC": fixed text per key (e.g. *T, {SHIFT+F3})
+const TYPE = "com.local.tcphandoff.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
 const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
 const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP
 const TICK_MS = 5000;
 
 const engine = new Engine({ crc, log });
 const contexts = new Map(); // context -> action uuid (visible actions only)
-const keySettings = new Map(); // context -> { text, label } for "Type in CRC" keys
+const keySettings = new Map(); // context -> { text, label } for "Type in STARS" keys
 const lastSent = new Map(); // context -> last payload JSON (skip duplicate redraws)
 let piContext = null;       // context whose settings panel is open
 let piAction = null;

@@ -25,7 +25,7 @@ function keyImage(header, label) {
   return toDataUrl(svg);
 }
 
-/** 144x144 "Type in CRC" key: white bold text on the same navy as the HO/PO keys. */
+/** 144x144 "Type in STARS" key: white bold text on the same navy as the HO/PO keys. */
 function textKeyImage(label) {
   const lines = String(label || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 3);
   if (!lines.length) lines.push("");

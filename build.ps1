@@ -1,10 +1,10 @@
-# Builds typer.exe and packages TCP-Handoff.streamDeckPlugin.
+# Builds typer.exe and packages CRC-Macros.streamDeckPlugin.
 # Double-click the output file to install it into Stream Deck.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $name = 'com.local.tcphandoff.sdPlugin'
 $plug = Join-Path $root $name
-$out  = Join-Path $root 'TCP-Handoff.streamDeckPlugin'
+$out  = Join-Path $root 'CRC-Macros.streamDeckPlugin'
 
 # 1. Compile the typing helper with the C# compiler that ships with Windows (.NET Framework 4.x).
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

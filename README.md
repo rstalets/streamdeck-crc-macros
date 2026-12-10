@@ -1,6 +1,8 @@
-# TCP Handoff — Stream Deck plugin
+# CRC Macros — Stream Deck plugin
 
-Pick a handoff TCP with a Stream Deck + dial, then type it with one key. Built for VATSIM controlling in CRC, without AutoHotKey (no keyboard hooks and no background typing process, so it doesn't trip game anti-cheat).
+Stream Deck macros for VATSIM controlling in CRC: pick a handoff TCP with a Stream Deck + dial and type it with one key, plus keys for any fixed STARS command (`*T`, `*J`, RUN DOWN…). Every key brings CRC's STARS window to the front before typing. No AutoHotKey (no keyboard hooks and no background typing process, so it doesn't trip game anti-cheat).
+
+The plugin's internal ID is still `com.local.tcphandoff` (from when it was called "TCP Handoff"), so keys and dials placed with older versions keep working.
 
 In **Auto** mode the dial fills itself with the TCPs that are online around the position you're working in CRC, and updates as positions open and close.
 
@@ -13,7 +15,7 @@ In **Auto** mode the dial fills itself with the TCPs that are online around the 
 | **TCP Selector** strip: tap | Jump back to the first TCP |
 | **HO** key | Type the selected TCP (the key shows which one) |
 | **PO** key | Type the selected TCP followed by `*` for a point out, e.g. `5W*` |
-| **Type in CRC** key | Type a fixed text set on the key (white text on the same navy as HO/PO), e.g. `*T`, `*J`, or `{SHIFT+F3}` for RUN DOWN. Optional label (two lines allowed) |
+| **Type in STARS** key | Type a fixed text set on the key (white text on the same navy as HO/PO), e.g. `*T`, `*J`, or `{SHIFT+F3}` for RUN DOWN. Optional label (two lines allowed) |
 
 All of these keys first bring CRC's STARS window to the front (see **Typing** under Settings).
 
@@ -67,7 +69,7 @@ Click the dial or either key in the Stream Deck app. The panel shows what the pl
 .\build.ps1
 ```
 
-Then double-click `TCP-Handoff.streamDeckPlugin`. In Stream Deck 7, dial actions are under the **Dials** tab of the actions list; the HO and PO keys are under **Keys**.
+Then double-click `CRC-Macros.streamDeckPlugin`. In Stream Deck 7, dial actions are under the **Dials** tab of the actions list; the HO and PO keys are under **Keys**.
 
 Requirements: Windows 10/11, Stream Deck 6.5+ (it uses the Node.js 24 runtime that ships with Stream Deck), and the .NET Framework 4.x C# compiler that comes with Windows (used by `build.ps1`).
 
