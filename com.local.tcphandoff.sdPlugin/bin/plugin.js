@@ -29,6 +29,8 @@ const DIAL = "com.local.tcphandoff.dial";
 const KEY = "com.local.tcphandoff.key";
 const PO = "com.local.tcphandoff.po";
 const TYPE = "com.local.tcphandoff.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
+const TYPE_HERE = "com.local.tcphandoff.typehere"; // "Type in Current Window": same, but no STARS focus
+const FIXED_TEXT = new Set([TYPE, TYPE_HERE]);     // keys with their own text setting
 const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
 const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP
 const TICK_MS = 5000;
@@ -86,12 +88,12 @@ function render() {
     } else if (KEY_HEADERS[action]) {
       const label = c ? c.entry.label + (SUFFIX[action] || "") : "—";
       sendIfChanged(context, { event: "setImage", context, payload: { image: keyImage(KEY_HEADERS[action], label), target: 0 } });
-    } else if (action === TYPE) {
+    } else if (FIXED_TEXT.has(action)) {
       const s = keySettings.get(context) || {};
       sendIfChanged(context, { event: "setImage", context, payload: { image: textKeyImage(s.label || s.text || "set text"), target: 0 } });
     }
   }
-  if (piContext && piAction !== TYPE) {
+  if (piContext && !FIXED_TEXT.has(piAction)) {
     send({ event: "sendToPropertyInspector", action: piAction, context: piContext, payload: { status: engine.status, detail: engine.detail, source: engine.source } });
   }
 }
@@ -106,9 +108,9 @@ function refresh(force = false) {
   return refreshing;
 }
 
-/** Focus the CRC window (per the focusTitle setting), then type `text`. Calls onDone() on success. */
-function typeInCrc(context, text, onDone) {
-  const focusTitle = String(engine.settings.focusTitle ?? "").trim();
+/** Focus the CRC window (per the focusTitle setting; skipped with focus:false), then type `text`. Calls onDone() on success. */
+function typeInCrc(context, text, onDone, { focus = true } = {}) {
+  const focusTitle = focus ? String(engine.settings.focusTitle ?? "").trim() : "";
   execFile(TYPER, [text, String(engine.settings.delay ?? 10), focusTitle], { windowsHide: true }, (err) => {
     if (err) {
       // typer.exe exit codes: 2 = no matching CRC window, 3 = couldn't bring it to the front.
@@ -145,7 +147,7 @@ function onMessage(msg) {
   switch (event) {
     case "willAppear":
       contexts.set(context, action);
-      if (action === TYPE) keySettings.set(context, payload?.settings || {});
+      if (FIXED_TEXT.has(action)) keySettings.set(context, payload?.settings || {});
       lastSent.delete(context);
       // Coming back from another profile/page: show what we have, then refresh if stale.
       render();
@@ -160,7 +162,7 @@ function onMessage(msg) {
       lastSent.delete(context);
       break;
     case "didReceiveSettings":
-      if (action === TYPE) {
+      if (FIXED_TEXT.has(action)) {
         keySettings.set(context, payload?.settings || {});
         render();
       }
@@ -173,10 +175,10 @@ function onMessage(msg) {
       break;
     case "dialDown":
     case "keyDown":
-      if (action === TYPE) {
+      if (FIXED_TEXT.has(action)) {
         const text = (keySettings.get(context) || {}).text || "";
         if (!text) send({ event: "showAlert", context });
-        else typeInCrc(context, text);
+        else typeInCrc(context, text, null, { focus: action === TYPE });
       } else {
         handoff(context, SUFFIX[action] || "");
       }

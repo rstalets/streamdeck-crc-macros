@@ -16,8 +16,9 @@ In **Auto** mode the dial fills itself with the TCPs that are online around the 
 | **HO** key | Type the selected TCP (the key shows which one) |
 | **PO** key | Type the selected TCP followed by `*` for a point out, e.g. `5W*` |
 | **Type in STARS** key | Type a fixed text set on the key (white text on the same navy as HO/PO), e.g. `*T`, `*J`, or `{SHIFT+F3}` for RUN DOWN. Optional label (two lines allowed) |
+| **Type in Current Window** key | Same as Type in STARS, but types into whatever window has focus without switching to STARS first (for other apps, or when STARS is already focused) |
 
-All of these keys first bring CRC's STARS window to the front (see **Typing** under Settings).
+All of these keys except **Type in Current Window** first bring CRC's STARS window to the front (see **Typing** under Settings).
 
 The touch strip shows a status line, the selected TCP, the position name (e.g. "Consolidated (Getty)"), and the TCPs on either side. When a TCP comes online or the selected one goes offline, the status line flashes `+5W ONLINE` / `6G OFFLINE`.
 

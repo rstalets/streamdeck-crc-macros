@@ -24,9 +24,12 @@
   <textarea id="label" spellcheck="false" placeholder="e.g. RUN&#10;DOWN"></textarea>
   <div class="hint">Use a second line for two-word labels. Empty = show the text.</div>
 
-  <div class="hint" style="margin-top:14px">
+  <div class="hint" style="margin-top:14px" id="focusNote">
     Before typing, the CRC window set under <b>Typing</b> in the TCP Selector's settings (default <code>STARS</code>) is brought to the front.
     If it isn't open, nothing is typed.
+  </div>
+  <div class="hint" style="margin-top:14px; display:none" id="hereNote">
+    Types into whatever window has focus right now. Nothing is brought to the front first.
   </div>
 
 <script>
@@ -42,8 +45,11 @@
 
   window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, info, actionInfo) {
     uuid = inUUID;
-    let s = {};
-    try { s = JSON.parse(actionInfo).payload.settings || {}; } catch (e) {}
+    let s = {}, action = "";
+    try { const ai = JSON.parse(actionInfo); s = ai.payload.settings || {}; action = ai.action || ""; } catch (e) {}
+    const here = action.endsWith(".typehere");
+    $("focusNote").style.display = here ? "none" : "";
+    $("hereNote").style.display = here ? "" : "none";
     $("text").value = s.text || "";
     $("label").value = s.label || "";
     ws = new WebSocket("ws://127.0.0.1:" + port);
