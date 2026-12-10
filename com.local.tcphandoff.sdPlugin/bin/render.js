@@ -25,6 +25,24 @@ function keyImage(header, label) {
   return toDataUrl(svg);
 }
 
+/** 144x144 "Type in CRC" key: blue with white bold text, like the SuperMacro keys it replaces. */
+function textKeyImage(label) {
+  const lines = String(label || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 3);
+  if (!lines.length) lines.push("");
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = longest <= 2 ? 44 : longest <= 4 ? 34 : longest <= 6 ? 28 : 22;
+  const lineH = size * 1.1;
+  const top = 72 - (lineH * (lines.length - 1)) / 2 + size * 0.35;
+  const text = lines
+    .map((l, i) => `<text x="72" y="${(top + i * lineH).toFixed(1)}" font-family="Segoe UI, Arial" font-size="${size}" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(fit(l, 9))}</text>`)
+    .join("\n");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<rect width="144" height="144" rx="16" fill="#0a12ff"/>
+${text}
+</svg>`;
+  return toDataUrl(svg);
+}
+
 /**
  * 200x100 touch strip.
  * @param {{status:string, flash?:boolean, pos?:string, value:string, sub?:string, hint?:string}} s
@@ -44,4 +62,4 @@ function stripImage(s) {
   return toDataUrl(svg);
 }
 
-module.exports = { keyImage, stripImage, fit, esc };
+module.exports = { keyImage, stripImage, textKeyImage, fit, esc };

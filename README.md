@@ -13,6 +13,9 @@ In **Auto** mode the dial fills itself with the TCPs that are online around the 
 | **TCP Selector** strip: tap | Jump back to the first TCP |
 | **HO** key | Type the selected TCP (the key shows which one) |
 | **PO** key | Type the selected TCP followed by `*` for a point out, e.g. `5W*` |
+| **Type in CRC** key | Type a fixed text set on the key, e.g. `*T`, `*J`, or `{SHIFT+F3}` for RUN DOWN. Optional label (two lines allowed) |
+
+All of these keys first bring CRC's STARS window to the front (see **Typing** under Settings).
 
 The touch strip shows a status line, the selected TCP, the position name (e.g. "Consolidated (Getty)"), and the TCPs on either side. When a TCP comes online or the selected one goes offline, the status line flashes `+5W ONLINE` / `6G OFFLINE`.
 
@@ -74,7 +77,7 @@ Requirements: Windows 10/11, Stream Deck 6.5+ (it uses the Node.js 24 runtime th
 & "$env:APPDATA\Elgato\StreamDeck\NodeJS\24.22.1\node.exe" --test test/*.test.js
 ```
 
-Fixtures are the ZLA ARTCC data and a real vNAS feed snapshot with names and CIDs removed.
+`test/typer.test.js` runs the real `typer.exe` with `--dry` (prints the key events instead of sending them), so build first. Fixtures are the ZLA ARTCC data and a real vNAS feed snapshot with names and CIDs removed.
 
 ## How it works
 

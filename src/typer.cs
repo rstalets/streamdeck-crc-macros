@@ -2,9 +2,11 @@
 // (the same Windows API BarRaider SuperMacro uses). No hooks, no drivers,
 // no background process: it runs, types, and exits.
 //
-// Usage: typer.exe "<text>" [delayMs] [focusTitle]
-// Tokens: {ENTER} {SPACE} {TAB} {ESC} {BACKSPACE} {F1}..{F12}
+// Usage: typer.exe [--dry] "<text>" [delayMs] [focusTitle]
+// Tokens: {ENTER} {SPACE} {TAB} {ESC} {BACKSPACE} {F1}..{F12} {UP} {DOWN} {LEFT} {RIGHT}
+//         {HOME} {END} {PGUP} {PGDN} {INSERT} {DELETE}, with modifiers: {SHIFT+F3} {CTRL+A} {ALT+X}
 // Everything else is typed literally ("*" becomes Shift+8, etc.).
+// --dry prints the key events instead of sending them (and skips focusing).
 //
 // focusTitle: if given, first bring the visible CRC.exe window whose title contains it
 // (e.g. "STARS" matches "CRC : 1 : STARS : SBA-1S") to the front. If there are several,
@@ -109,9 +111,11 @@ static class Typer
     const ushort VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12;
 
     static int delay = 10;
+    static bool dry; // --dry: print the key events instead of sending them (used by the tests)
 
     static void Key(ushort vk, bool up)
     {
+        if (dry) { Console.WriteLine("{0:X2} {1}", vk, up ? "up" : "down"); return; }
         var inp = new INPUT { type = 1 };
         inp.u.ki.wVk = vk;
         inp.u.ki.wScan = (ushort)MapVirtualKeyW(vk, 0);
@@ -137,16 +141,50 @@ static class Typer
         { "ENTER", 0x0D }, { "SPACE", 0x20 }, { "TAB", 0x09 }, { "ESC", 0x1B }, { "BACKSPACE", 0x08 },
         { "F1", 0x70 }, { "F2", 0x71 }, { "F3", 0x72 }, { "F4", 0x73 }, { "F5", 0x74 }, { "F6", 0x75 },
         { "F7", 0x76 }, { "F8", 0x77 }, { "F9", 0x78 }, { "F10", 0x79 }, { "F11", 0x7A }, { "F12", 0x7B },
+        { "UP", 0x26 }, { "DOWN", 0x28 }, { "LEFT", 0x25 }, { "RIGHT", 0x27 }, { "HOME", 0x24 }, { "END", 0x23 },
+        { "PGUP", 0x21 }, { "PGDN", 0x22 }, { "INSERT", 0x2D }, { "DELETE", 0x2E },
     };
+
+    /** {F3}, {SHIFT+F3}, {CTRL+A}, {ALT+SHIFT+X}... Returns false if it isn't a key token. */
+    static bool TapToken(string token)
+    {
+        string[] parts = token.Split('+');
+        bool shift = false, ctrl = false, alt = false;
+        for (int p = 0; p < parts.Length - 1; p++)
+        {
+            switch (parts[p].Trim().ToUpperInvariant())
+            {
+                case "SHIFT": shift = true; break;
+                case "CTRL": case "CONTROL": ctrl = true; break;
+                case "ALT": alt = true; break;
+                default: return false;
+            }
+        }
+        string keyName = parts[parts.Length - 1].Trim();
+        ushort vk;
+        if (Named.TryGetValue(keyName, out vk)) { Tap(vk, shift, ctrl, alt); return true; }
+        if (keyName.Length == 1 && parts.Length > 1)
+        {
+            short scan = VkKeyScanW(keyName[0]);
+            if (scan == -1) return false;
+            int mods = (scan >> 8) & 0xFF;
+            if (char.IsLetter(keyName[0])) mods &= ~1; // {CTRL+A}: the letter itself unshifted
+            Tap((ushort)(scan & 0xFF), shift || (mods & 1) != 0, ctrl || (mods & 2) != 0, alt || (mods & 4) != 0);
+            return true;
+        }
+        return false;
+    }
 
     static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--dry") { dry = true; var rest = new string[args.Length - 1]; Array.Copy(args, 1, rest, 0, rest.Length); args = rest; }
         if (args.Length < 1) return 1;
         string text = args[0];
         if (args.Length > 1) int.TryParse(args[1], out delay);
         string focusTitle = args.Length > 2 ? args[2].Trim() : "";
 
-        if (focusTitle.Length > 0)
+        if (dry) delay = 0;
+        if (focusTitle.Length > 0 && !dry)
         {
             IntPtr target = FindCrcWindow(focusTitle);
             if (target == IntPtr.Zero) return 2;
@@ -161,12 +199,7 @@ static class Typer
             if (c == '{')
             {
                 int end = text.IndexOf('}', i);
-                if (end > i)
-                {
-                    string name = text.Substring(i + 1, end - i - 1);
-                    ushort vk;
-                    if (Named.TryGetValue(name, out vk)) { Tap(vk, false, false, false); i = end; continue; }
-                }
+                if (end > i && TapToken(text.Substring(i + 1, end - i - 1))) { i = end; continue; }
             }
             short scan = VkKeyScanW(c);
             if (scan == -1) continue; // character not on this keyboard layout

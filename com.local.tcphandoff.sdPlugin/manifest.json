@@ -3,7 +3,7 @@
   "Name": "TCP Handoff",
   "Author": "local",
   "Description": "Pick a handoff TCP with a dial, type it with a key. Auto-fills from CRC and the vNAS live feed. For VATSIM controlling.",
-  "Version": "2.2.0.0",
+  "Version": "2.3.0.0",
   "SDKVersion": 2,
   "CodePath": "bin/plugin.js",
   "Icon": "imgs/plugin",
@@ -49,6 +49,16 @@
       "Controllers": ["Keypad"],
       "States": [{ "Image": "imgs/po", "ShowTitle": false }],
       "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.local.tcphandoff.type",
+      "Name": "Type in CRC",
+      "Tooltip": "Brings CRC's STARS window to the front, then types this key's text (e.g. *T, or {SHIFT+F3} for RUN DOWN).",
+      "Icon": "imgs/action-type",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/type", "ShowTitle": false }],
+      "PropertyInspectorPath": "pi/type.html",
       "SupportedInMultiActions": true
     }
   ]

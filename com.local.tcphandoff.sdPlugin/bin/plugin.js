@@ -9,7 +9,7 @@ const fs = require("fs");
 const { execFile } = require("child_process");
 const crc = require("./crc");
 const { Engine, FEED_EVERY_MS } = require("./engine");
-const { keyImage, stripImage } = require("./render");
+const { keyImage, stripImage, textKeyImage } = require("./render");
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const port = arg("-port");
@@ -28,12 +28,14 @@ const log = (m) => {
 const DIAL = "com.local.tcphandoff.dial";
 const KEY = "com.local.tcphandoff.key";
 const PO = "com.local.tcphandoff.po";
+const TYPE = "com.local.tcphandoff.type";      // "Type in CRC": fixed text per key (e.g. *T, {SHIFT+F3})
 const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
 const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP
 const TICK_MS = 5000;
 
 const engine = new Engine({ crc, log });
 const contexts = new Map(); // context -> action uuid (visible actions only)
+const keySettings = new Map(); // context -> { text, label } for "Type in CRC" keys
 const lastSent = new Map(); // context -> last payload JSON (skip duplicate redraws)
 let piContext = null;       // context whose settings panel is open
 let piAction = null;
@@ -84,9 +86,12 @@ function render() {
     } else if (KEY_HEADERS[action]) {
       const label = c ? c.entry.label + (SUFFIX[action] || "") : "—";
       sendIfChanged(context, { event: "setImage", context, payload: { image: keyImage(KEY_HEADERS[action], label), target: 0 } });
+    } else if (action === TYPE) {
+      const s = keySettings.get(context) || {};
+      sendIfChanged(context, { event: "setImage", context, payload: { image: textKeyImage(s.label || s.text || "set text"), target: 0 } });
     }
   }
-  if (piContext) {
+  if (piContext && piAction !== TYPE) {
     send({ event: "sendToPropertyInspector", action: piAction, context: piContext, payload: { status: engine.status, detail: engine.detail, source: engine.source } });
   }
 }
@@ -101,11 +106,10 @@ function refresh(force = false) {
   return refreshing;
 }
 
-function handoff(context, suffix = "") {
-  const c = engine.current();
-  if (!c) { send({ event: "showAlert", context }); return; }
+/** Focus the CRC window (per the focusTitle setting), then type `text`. Calls onDone() on success. */
+function typeInCrc(context, text, onDone) {
   const focusTitle = String(engine.settings.focusTitle ?? "").trim();
-  execFile(TYPER, [c.entry.text + suffix, String(engine.settings.delay ?? 10), focusTitle], { windowsHide: true }, (err) => {
+  execFile(TYPER, [text, String(engine.settings.delay ?? 10), focusTitle], { windowsHide: true }, (err) => {
     if (err) {
       // typer.exe exit codes: 2 = no matching CRC window, 3 = couldn't bring it to the front.
       // In both cases it typed nothing, so keystrokes never land in another app.
@@ -116,6 +120,14 @@ function handoff(context, suffix = "") {
       render();
       return;
     }
+    if (onDone) onDone();
+  });
+}
+
+function handoff(context, suffix = "") {
+  const c = engine.current();
+  if (!c) { send({ event: "showAlert", context }); return; }
+  typeInCrc(context, c.entry.text + suffix, () => {
     if (engine.settings.resetAfter && c.i !== 0) {
       engine.selectFirst();
       saveSoon();
@@ -133,6 +145,7 @@ function onMessage(msg) {
   switch (event) {
     case "willAppear":
       contexts.set(context, action);
+      if (action === TYPE) keySettings.set(context, payload?.settings || {});
       lastSent.delete(context);
       // Coming back from another profile/page: show what we have, then refresh if stale.
       render();
@@ -143,7 +156,14 @@ function onMessage(msg) {
       break;
     case "willDisappear":
       contexts.delete(context);
+      keySettings.delete(context);
       lastSent.delete(context);
+      break;
+    case "didReceiveSettings":
+      if (action === TYPE) {
+        keySettings.set(context, payload?.settings || {});
+        render();
+      }
       break;
     case "dialRotate":
       engine.rotate(payload.ticks);
@@ -153,7 +173,13 @@ function onMessage(msg) {
       break;
     case "dialDown":
     case "keyDown":
-      handoff(context, SUFFIX[action] || "");
+      if (action === TYPE) {
+        const text = (keySettings.get(context) || {}).text || "";
+        if (!text) send({ event: "showAlert", context });
+        else typeInCrc(context, text);
+      } else {
+        handoff(context, SUFFIX[action] || "");
+      }
       break;
     case "touchTap":
       engine.selectFirst();

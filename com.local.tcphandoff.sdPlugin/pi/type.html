@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", sans-serif; margin: 0; padding: 8px 12px 16px; }
+  label { display: block; margin: 10px 0 4px; color: #bbb; }
+  input[type=text], textarea { width: 100%; box-sizing: border-box; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 3px; padding: 6px; font: 13px Consolas, monospace; }
+  textarea { height: 44px; resize: vertical; }
+  .hint { color: #8d8d8d; font-size: 11px; line-height: 1.5; margin-top: 5px; }
+  code { color: #9cc4ff; }
+</style>
+</head>
+<body>
+  <label for="text">Type this</label>
+  <input type="text" id="text" spellcheck="false" placeholder="e.g. *T  or  {SHIFT+F3}">
+  <div class="hint">
+    Typed as-is: <code>*T</code> types Shift+8 then T. Special keys in braces:
+    <code>{ENTER}</code> <code>{ESC}</code> <code>{TAB}</code> <code>{SPACE}</code> <code>{F1}</code>–<code>{F12}</code>,
+    with modifiers: <code>{SHIFT+F3}</code> <code>{CTRL+A}</code> <code>{ALT+X}</code>.
+  </div>
+
+  <label for="label">Label on the key</label>
+  <textarea id="label" spellcheck="false" placeholder="e.g. RUN&#10;DOWN"></textarea>
+  <div class="hint">Use a second line for two-word labels. Empty = show the text.</div>
+
+  <div class="hint" style="margin-top:14px">
+    Before typing, the CRC window set under <b>Typing</b> in the TCP Selector's settings (default <code>STARS</code>) is brought to the front.
+    If it isn't open, nothing is typed.
+  </div>
+
+<script>
+  let ws, uuid, timer;
+  const $ = (id) => document.getElementById(id);
+
+  function push() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      ws.send(JSON.stringify({ event: "setSettings", context: uuid, payload: { text: $("text").value, label: $("label").value } }));
+    }, 400);
+  }
+
+  window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, info, actionInfo) {
+    uuid = inUUID;
+    let s = {};
+    try { s = JSON.parse(actionInfo).payload.settings || {}; } catch (e) {}
+    $("text").value = s.text || "";
+    $("label").value = s.label || "";
+    ws = new WebSocket("ws://127.0.0.1:" + port);
+    ws.onopen = () => ws.send(JSON.stringify({ event: registerEvent, uuid }));
+  };
+
+  ["text", "label"].forEach((id) => $(id).addEventListener("input", push));
+</script>
+</body>
+</html>
