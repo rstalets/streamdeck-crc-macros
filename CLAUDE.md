@@ -2,18 +2,12 @@
 
 Stream Deck plugin (`com.ryanstalets.crcmacros`) for VATSIM controlling in CRC. Keys focus CRC's STARS window and type commands; a dial picks handoff TCPs, auto-filled from CRC's files plus the vNAS live feed. See README.md for user-facing behaviour.
 
-The owner (GitHub `rstalets`, Marketplace organization handle `ryanstalets`) controls on VATSIM (ZLA) and plays games with anti-cheat. **No AutoHotKey, no keyboard hooks, no long-running background processes.** Keystrokes come only from `typer.exe`, which runs per key press and exits.
+The owner controls on VATSIM and plays games with anti-cheat. **No AutoHotKey, no keyboard hooks, no long-running background processes.** Keystrokes come only from `typer.exe`, which runs per key press and exits.
 
-## Status
+## Working on the project
 
-- **Released on GitHub:** v0.1.0 is published on GitHub Releases (`rstalets/streamdeck-crc-macros`, still a **private** repo). Testers can't download releases until the owner either makes the repo public or adds them as collaborators; that decision is open.
-- **The owner's own deck** runs the released plugin. Its Controlling profile holds the TCP Selector on dial 4, HO, PO, and 16 Type in STARS keys (V, H, 0–9, ENT, \*J, \*T, RUN DOWN).
-- **Elgato Marketplace:** planned for v1.0.0. Not done yet:
-  - The plugin icon must be 256/512 px (it's 144/288 now).
-  - Validate and pack with Elgato's CLI (`streamdeck pack`).
-  - Check the "CRC" name and the use of the vNAS live feed with the vNAS team.
-  - Ask Elgato (maker@elgato.com) about shipping an unsigned `typer.exe`.
-- **Work on `main` directly.** CI runs on every push. There are no feature branches or PRs.
+- **Work on `main` directly** (repo `rstalets/streamdeck-crc-macros`). CI runs on every push.
+- **Don't add status, progress or history to this file or the README.** Put each change's story in its commit message.
 
 ## Docs
 
