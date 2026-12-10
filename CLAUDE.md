@@ -31,6 +31,7 @@ To install, run `Start-Process .\CRC-Macros.streamDeckPlugin` in the user's term
 
 ## Release rules
 
+- **Releases come from CI, not this machine.** `.github/workflows/build.yml` builds and tests on `windows-latest` for every push and PR. A `v*` tag also publishes a GitHub Release with `CRC-Macros.streamDeckPlugin` attached. The tag must match `manifest.json` `Version` (`v3.1.0` ↔ `3.1.0.0`) or the release fails. Local `build.ps1` is for trying a change on the deck before releasing.
 - **Bump `Version` in `manifest.json` for every install.** Stream Deck silently skips ("already installed") a package whose version matches the installed one.
 - **Keep `manifest.json` UTF-8 without a BOM.** Windows PowerShell 5.1 `Set-Content -Encoding utf8` adds one. Use `[IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding $false))` or edit the file directly.
 - **Changing the plugin UUID or any action UUID orphans every placed key.** Don't do it casually.

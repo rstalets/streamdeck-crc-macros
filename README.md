@@ -84,6 +84,14 @@ The plugin doesn't wait for anything to happen in CRC. Every check works out the
 
 ## Install
 
+Download `CRC-Macros.streamDeckPlugin` from the latest [GitHub Release](../../releases/latest) and double-click it.
+
+Every push to `main` is also built and tested by GitHub Actions on a Windows runner (`.github/workflows/build.yml`); the package is attached to each run as the `CRC-Macros` artifact.
+
+To release a version: bump `Version` in `manifest.json` (e.g. `3.1.0.0`), commit, then tag and push (`git tag v3.1.0 && git push origin v3.1.0`). The workflow builds, tests, checks that the tag matches the manifest, and publishes the Release.
+
+To build locally instead:
+
 ```powershell
 .\build.ps1
 ```

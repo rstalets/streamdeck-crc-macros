@@ -1,0 +1,68 @@
+# Builds typer.exe and CRC-Macros.streamDeckPlugin on a GitHub Windows runner and runs the tests.
+# Pushing a tag like v3.0.0 also publishes a GitHub Release with the .streamDeckPlugin attached.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same major version as the runtime Stream Deck runs the plugin with (manifest "Nodejs").
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build typer.exe and the plugin package
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Test
+        shell: pwsh
+        run: node --test (Get-ChildItem test/*.test.js).FullName
+
+      - name: Check the tag matches the manifest version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $manifest = (Get-Content com.local.crcmacros.sdPlugin/manifest.json -Raw | ConvertFrom-Json).Version
+          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          if ($manifest -ne $tag -and $manifest -ne "$tag.0") {
+            throw "Tag v$tag doesn't match manifest Version $manifest. Bump manifest.json before tagging."
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CRC-Macros
+          path: CRC-Macros.streamDeckPlugin
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CRC-Macros
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" CRC-Macros.streamDeckPlugin
+          --repo "$GITHUB_REPOSITORY"
+          --title "CRC Macros $GITHUB_REF_NAME"
+          --generate-notes
