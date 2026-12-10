@@ -71,3 +71,14 @@ test("key image shows header and TCP", () => {
   const svg = svgOf(keyImage("PO", "5W*"));
   assert.ok(svg.includes(">PO<") && svg.includes(">5W*<"));
 });
+
+test("closed TCP: key says CLOSED and blinks red; strip panel blinks red", () => {
+  const steady = svgOf(keyImage("HO", "6G", { closed: true, blink: false }));
+  const lit = svgOf(keyImage("HO", "6G", { closed: true, blink: true }));
+  assert.ok(steady.includes(">CLOSED<") && steady.includes(">6G<") && !steady.includes(">HO<"));
+  assert.ok(steady.includes('fill="#10233f"') && lit.includes('fill="#a31f1f"'));
+  assert.ok(!svgOf(keyImage("HO", "6G")).includes("#a31f1f")); // open TCPs never blink
+  const strip = (blink) => svgOf(stripImage({ status: "AUTO · SAN_TWR", value: "6G", sub: "CLOSED · turn to pick", closed: true, blink }));
+  assert.ok(strip(true).includes('fill="#a31f1f"') && !strip(false).includes('fill="#a31f1f"'));
+  assert.ok(strip(false).includes("CLOSED · turn to pick"));
+});

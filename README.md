@@ -2,7 +2,7 @@
 
 Stream Deck buttons for VATSIM controllers using **CRC**.
 
-Press a button and CRC's STARS window comes to the front and the command is typed for you. It works for handoffs, point outs, `*T`, RUN DOWN, a number pad, or anything else you'd type into STARS. On a Stream Deck with dials, a **TCP Selector** dial lists the positions online around you, so a handoff is two moves: turn the dial, then press **HO**.
+Press a button and CRC's STARS window comes to the front and the command is typed for you. It works for handoffs, point outs, `*T`, RUN DOWN, a number pad, or anything else you'd type into STARS. A **TCP Selector** dial lists the positions online around you, so a handoff is two moves: turn the dial, then press it. No dials? An **HO/PO Button** keeps its own TCP: hold it to step to the next one, press it to type.
 
 > **Pre-release.** CRC Macros is in testing. It will be available from the Elgato Marketplace in the future. Until then, install it from the GitHub Releases page as described below.
 
@@ -37,9 +37,8 @@ Click a button in the Stream Deck app to change its settings.
 
 | Action | What it does |
 |---|---|
-| **TCP Selector** (dial) | Turn to choose who to hand off to. Press the dial to type the handoff. Tap the screen above the dial to jump back to the first one in the list. |
-| **HO** | Types the TCP selected on the dial, for example `6G`. The button shows which one. |
-| **PO** | Types the selected TCP followed by `*` for a point out, for example `5W*`. |
+| **TCP Selector** (dial) | Turn to choose who to hand off to. Press the dial to type the handoff, for example `6G`. Hold it to type a point out instead, for example `6G*`. Tap the screen above the dial to jump back to the first one in the list. Each dial keeps its own pick, so you can keep several handoff TCPs ready at once. |
+| **HO/PO Button** | Types a handoff (`6G`) or a point out (`6G*`), whichever you set. It either keeps its own TCP (hold the button to step to the next one), or types whatever a dial has selected. The button shows the TCP it will type. |
 | **Type in STARS** | Types whatever you set on the button, for example `*T`, `{SPACE}V`, `7`, `{ENTER}`, or `{SHIFT+F3}` for RUN DOWN. You can give it a label of up to two lines. |
 | **Type in Current Window** | Same as Type in STARS, but types into whichever window you're already in instead of switching to STARS first. |
 
@@ -58,6 +57,8 @@ Letters, numbers and symbols are typed as you enter them. Special keys go in cur
 
 For example, RUN DOWN is `{SHIFT+F3}`. A space followed by V is `{SPACE}V`. `*T` types an asterisk then T.
 
+You can mix keys and text on one button. `{CTRL+F2}722{ENTER}` presses Ctrl+F2, types 722, then presses Enter, for example to show or hide a map. The modifier is let go before the text is typed.
+
 **Coming from BarRaider SuperMacro?** `{{SHIFT}{F3}}` becomes `{SHIFT+F3}`, `{{SPACE}}{{V}}` becomes `{SPACE}V`, `{{Enter}}` becomes `{ENTER}`, and `{{SHIFT}{8}}{{T}}` becomes `*T`.
 
 ## The TCP Selector dial
@@ -72,7 +73,9 @@ When you're connected in CRC, the dial fills itself with the positions you're li
 
 - **Who appears:** only positions someone is actually working. If 5W is being covered by 6G, you'll see 6G. Once someone opens 5W, it's added.
 - **Who doesn't:** observers and your own position.
-- **Staying on your pick:** the position you've selected stays selected as the list changes, as long as it's still online. When someone logs on or off, the dial's screen briefly shows `+5W ONLINE` or `6G OFFLINE`.
+- **Staying on your pick:** the position you've selected stays selected as the list changes. When someone logs on or off, the dial's screen briefly shows `+5W ONLINE` or `6G OFFLINE`.
+- **When your pick closes:** the dial or button doesn't switch to someone else. It keeps showing the closed TCP, says **CLOSED**, and blinks red. Pressing it types nothing until you pick another TCP (turn the dial, tap its screen, or hold the button). If the position reopens first, it goes back to normal on its own. Buttons that follow that dial blink too. If nobody at all is left online, a turn, tap or hold clears it to `—` and stops the blinking; the next position to open then shows up as usual, with `+6G ONLINE`.
+- **New position:** when you move to another position, or switch between Auto and Manual, each dial and button starts again at the first TCP in the new list.
 
 It also works when you connect as an observer, which is handy for trying things out.
 
@@ -90,7 +93,17 @@ The dial learns your position from CRC's own files on your PC, and learns who's 
 
 ## Settings
 
-Click the TCP Selector, **HO** or **PO** in the Stream Deck app to see these. The panel also shows what the dial currently sees.
+Click a TCP Selector or an HO/PO Button in the Stream Deck app to see these. The panel also shows what the dial currently sees.
+
+The top of the panel is for that one dial or button:
+
+- **Dial: knob number.** Dials are numbered by position, 1 to 4 from the left on a Stream Deck +. HO/PO Buttons use this number to follow a dial. Change it if you have dials on more than one deck, so each has its own number (1 to 8).
+- **HO/PO Button: type.** HO types the TCP; PO types it followed by `*`.
+- **HO/PO Button: TCP from.**
+  - **This button** (default): the button keeps its own TCP and shows it. Press to type it; hold to step to the next one. Works on any Stream Deck.
+  - **Knob 1** to **Knob 8**: types whatever that dial has selected. Pressing the button doesn't change the dial.
+
+The rest is shared by every dial and button:
 
 - **Mode:**
   - **Auto** (default): fill the dial from CRC, as described above.
@@ -106,6 +119,7 @@ Click the TCP Selector, **HO** or **PO** in the Stream Deck app to see these. Th
   - **CRC window to switch to:** normally `STARS`, which matches a window titled like `CRC : 1 : STARS : SBA-1S`. Leave it empty to type into whatever window is in front.
   - **Go back to the first TCP after each handoff.**
   - **Delay between keystrokes:** 10 ms by default.
+  - **Long press:** how long to hold before a press counts as long, 200 ms by default. Holding a dial types a point out; holding an HO/PO Button that keeps its own TCP steps to the next one.
 
 For **Type in STARS** and **Type in Current Window** buttons, click the button to set what it types and its label.
 
@@ -151,7 +165,8 @@ Don't edit the version by hand. `manifest.json` keeps `0.0.0.0`, and the build w
 | File | Role |
 |---|---|
 | `com.ryanstalets.crcmacros.sdPlugin/bin/plugin.js` | Talks to the Stream Deck app and draws the buttons and dial screen |
-| `bin/engine.js` | Decides what's on the dial and what the status line says |
+| `bin/engine.js` | Decides what's on the dials, what each one has selected, and what the status line says |
+| `bin/controls.js` | Which selection each dial and button uses, and short vs long presses |
 | `bin/crc.js` | Reads CRC's log, profile and ARTCC files to find your position |
 | `bin/roster.js` | Turns ARTCC data and the vNAS feed into the list of TCPs |
 | `bin/render.js` | Draws the button images and the dial screen |

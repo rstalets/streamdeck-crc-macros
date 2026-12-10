@@ -19,9 +19,34 @@
   #detail { white-space: pre-wrap; font: 11px Consolas, monospace; color: #b8b8b8; margin-top: 6px; max-height: 160px; overflow: auto; }
   .auto-only { }
   body.manual .auto-only { opacity: .45; }
+  .dial-only, .button-only { display: none; }
+  body.dial .dial-only, body.button .button-only { display: block; }
+  #shared { margin-top: 18px; padding-top: 2px; border-top: 1px solid #444; }
+  #shared > .hint:first-child { margin-top: 8px; }
 </style>
 </head>
 <body>
+  <div class="dial-only">
+    <h3>This knob</h3>
+    <label for="knob">Knob number</label>
+    <select id="knob"></select>
+    <div class="hint">Each knob keeps its own TCP. HO/PO buttons can follow a knob by its number. Press the knob to type the handoff; hold it to type a point out (<code>6G*</code>).</div>
+  </div>
+
+  <div class="button-only">
+    <h3>This button</h3>
+    <label for="kind">Type</label>
+    <select id="kind">
+      <option value="HO">HO: hand off (types e.g. 6G)</option>
+      <option value="PO">PO: point out (types e.g. 6G*)</option>
+    </select>
+    <label for="link">TCP from</label>
+    <select id="link"></select>
+    <div class="hint" id="linkHint"></div>
+  </div>
+
+  <div id="shared">
+  <div class="hint">The settings below are shared by every TCP Selector and HO/PO button.</div>
   <h3>Status</h3>
   <div id="status"><div id="statusLine">…</div><div id="detail"></div></div>
 
@@ -65,14 +90,67 @@
   <div class="row"><input type="checkbox" id="resetAfter"><label for="resetAfter">Go back to the first TCP after each handoff</label></div>
   <label for="delay">Delay between keystrokes (ms)</label>
   <input type="number" id="delay" min="0" max="200" step="5">
+  <label for="longPress">Long press (ms)</label>
+  <input type="number" id="longPress" min="50" max="3000" step="25">
+  <div class="hint">How long to hold before a press counts as long. Knob: types a point out. HO/PO button with its own TCP: steps to the next TCP.</div>
+  </div>
 
 <script>
   let ws, uuid, timer;
   const $ = (id) => document.getElementById(id);
-  const TEXT = ["tcps", "pinned", "centerPrefix", "testCallsign", "delay", "focusTitle"];
+  const TEXT = ["tcps", "pinned", "centerPrefix", "testCallsign", "delay", "longPress", "focusTitle"];
   const CHECK = ["resetAfter", "includeTowers", "includeCenter"];
   const SELECT = ["mode", "towerScope"];
-  const DEF = { mode: "auto", tcps: "C25\n6G\n5W", pinned: "", includeTowers: true, towerScope: "area", includeCenter: true, centerPrefix: "C", testCallsign: "", resetAfter: false, delay: 10, focusTitle: "STARS" };
+  const DEF = { mode: "auto", tcps: "C25\n6G\n5W", pinned: "", includeTowers: true, towerScope: "area", includeCenter: true, centerPrefix: "C", testCallsign: "", resetAfter: false, delay: 10, longPress: 200, focusTitle: "STARS" };
+
+  // This action's own settings (not the shared ones).
+  const MAX_KNOBS = 8;
+  let actionKind = "";   // "dial" | "button"
+  let actionSettings = {};
+  let position = 1;      // dial: its knob position on the deck
+  let knobs = {};        // knob number -> selected TCP, for knobs on the deck
+  let self = {};
+
+  function fillKnobs() {
+    const sel = $("knob");
+    const opts = [`<option value="">Its position (knob ${position})</option>`];
+    for (let n = 1; n <= MAX_KNOBS; n++) opts.push(`<option value="${n}">Knob ${n}</option>`);
+    sel.innerHTML = opts.join("");
+    sel.value = actionSettings.knob ? String(actionSettings.knob) : "";
+  }
+
+  function fillLink() {
+    const sel = $("link");
+    const on = (n) => (knobs[n] ? ` (now ${knobs[n]})` : " (not on the deck)");
+    const opts = [`<option value="own">This button: hold to step to the next TCP</option>`];
+    for (let n = 1; n <= MAX_KNOBS; n++) opts.push(`<option value="${n}">Knob ${n}${on(n)}</option>`);
+    if (document.activeElement !== sel) {
+      sel.innerHTML = opts.join("");
+      const n = parseInt(actionSettings.link, 10);
+      sel.value = n >= 1 && n <= MAX_KNOBS ? String(n) : "own";
+    }
+    const v = sel.value;
+    $("linkHint").innerHTML = v === "own"
+      ? "Keeps its own TCP, shown on the key. Press to type it; hold to step to the next one. Works on any Stream Deck."
+      : `Types whatever knob ${v} has selected. Pressing this button never changes the knob.`;
+  }
+
+  function fillAction() {
+    if (actionKind === "dial") fillKnobs();
+    if (actionKind === "button") {
+      $("kind").value = actionSettings.kind === "PO" ? "PO" : "HO";
+      fillLink();
+    }
+  }
+
+  function pushAction() {
+    const payload = {};
+    if (actionKind === "dial") payload.knob = $("knob").value;
+    if (actionKind === "button") { payload.kind = $("kind").value; payload.link = $("link").value; }
+    actionSettings = { ...actionSettings, ...payload };
+    fillLink();
+    ws.send(JSON.stringify({ event: "sendToPlugin", action: window.actionUUID, context: uuid, payload: { actionSettings: payload } }));
+  }
 
   function push() {
     document.body.classList.toggle("manual", $("mode").value === "manual");
@@ -83,6 +161,7 @@
       for (const id of CHECK) payload[id] = $(id).checked;
       for (const id of SELECT) payload[id] = $(id).value;
       payload.delay = Math.max(0, parseInt(payload.delay || "10", 10));
+      payload.longPress = Math.min(3000, Math.max(50, parseInt(payload.longPress || "200", 10) || 200));
       payload.centerPrefix = payload.centerPrefix.trim().toUpperCase() || "C";
       payload.testCallsign = payload.testCallsign.trim().toUpperCase();
       ws.send(JSON.stringify({ event: "sendToPlugin", action: window.actionUUID, context: uuid, payload }));
@@ -91,7 +170,16 @@
 
   window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, info, actionInfo) {
     uuid = inUUID;
-    try { window.actionUUID = JSON.parse(actionInfo).action; } catch (e) {}
+    try {
+      const ai = JSON.parse(actionInfo);
+      window.actionUUID = ai.action;
+      actionSettings = (ai.payload && ai.payload.settings) || {};
+      position = ((ai.payload && ai.payload.coordinates && ai.payload.coordinates.column) || 0) + 1;
+    } catch (e) {}
+    const a = window.actionUUID || "";
+    actionKind = a.endsWith(".dial") ? "dial" : a.endsWith(".key") ? "button" : "";
+    if (actionKind) document.body.classList.add(actionKind);
+    fillAction();
     ws = new WebSocket("ws://127.0.0.1:" + port);
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: registerEvent, uuid }));
@@ -106,13 +194,22 @@
         for (const id of CHECK) $(id).checked = !!s[id];
         for (const id of SELECT) $(id).value = s[id];
         document.body.classList.toggle("manual", s.mode === "manual");
+      } else if (m.event === "didReceiveSettings" && m.payload) {
+        actionSettings = m.payload.settings || {};
+        fillAction();
       } else if (m.event === "sendToPropertyInspector" && m.payload) {
         $("statusLine").textContent = m.payload.status || "";
         $("detail").textContent = m.payload.detail || "";
+        knobs = m.payload.knobs || {};
+        self = m.payload.self || {};
+        if (self.position) position = self.position;
+        if (actionKind === "dial" && document.activeElement !== $("knob")) fillKnobs();
+        if (actionKind === "button") fillLink();
       }
     };
   };
 
+  ["knob", "kind", "link"].forEach((id) => $(id).addEventListener("change", pushAction));
   TEXT.forEach((id) => $(id).addEventListener("input", push));
   CHECK.concat(SELECT).forEach((id) => $(id).addEventListener("change", push));
 </script>
