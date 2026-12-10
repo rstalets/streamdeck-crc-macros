@@ -52,11 +52,11 @@ test("text is escaped and long text is shortened", () => {
   assert.equal(fit("Consolidated (Getty) West Area", 10), "Consolida…");
 });
 
-test("Type in CRC key: one or two lines of white text on blue", () => {
+test("Type in CRC key: one or two lines of white text on HO/PO navy", () => {
   const { textKeyImage } = require(path.join(PLUGIN, "bin", "render.js"));
   const two = svgOf(textKeyImage("RUN\nDOWN"));
   assert.ok(two.includes(">RUN<") && two.includes(">DOWN<"));
-  assert.ok(two.includes('fill="#0a12ff"'));
+  assert.ok(two.includes('fill="#10233f"')); // same navy as HO/PO
   assert.ok(svgOf(textKeyImage("*T")).includes(">*T<"));
 });
 

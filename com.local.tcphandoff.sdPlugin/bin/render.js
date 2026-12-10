@@ -25,7 +25,7 @@ function keyImage(header, label) {
   return toDataUrl(svg);
 }
 
-/** 144x144 "Type in CRC" key: blue with white bold text, like the SuperMacro keys it replaces. */
+/** 144x144 "Type in CRC" key: white bold text on the same navy as the HO/PO keys. */
 function textKeyImage(label) {
   const lines = String(label || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 3);
   if (!lines.length) lines.push("");
@@ -37,7 +37,7 @@ function textKeyImage(label) {
     .map((l, i) => `<text x="72" y="${(top + i * lineH).toFixed(1)}" font-family="Segoe UI, Arial" font-size="${size}" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(fit(l, 9))}</text>`)
     .join("\n");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
-<rect width="144" height="144" rx="16" fill="#0a12ff"/>
+<rect width="144" height="144" rx="16" fill="#10233f"/>
 ${text}
 </svg>`;
   return toDataUrl(svg);

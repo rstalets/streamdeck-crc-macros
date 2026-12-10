@@ -13,7 +13,7 @@ In **Auto** mode the dial fills itself with the TCPs that are online around the 
 | **TCP Selector** strip: tap | Jump back to the first TCP |
 | **HO** key | Type the selected TCP (the key shows which one) |
 | **PO** key | Type the selected TCP followed by `*` for a point out, e.g. `5W*` |
-| **Type in CRC** key | Type a fixed text set on the key, e.g. `*T`, `*J`, or `{SHIFT+F3}` for RUN DOWN. Optional label (two lines allowed) |
+| **Type in CRC** key | Type a fixed text set on the key (white text on the same navy as HO/PO), e.g. `*T`, `*J`, or `{SHIFT+F3}` for RUN DOWN. Optional label (two lines allowed) |
 
 All of these keys first bring CRC's STARS window to the front (see **Typing** under Settings).
 
