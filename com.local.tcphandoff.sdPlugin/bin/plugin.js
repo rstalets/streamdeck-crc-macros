@@ -9,6 +9,7 @@ const fs = require("fs");
 const { execFile } = require("child_process");
 const crc = require("./crc");
 const { Engine, FEED_EVERY_MS } = require("./engine");
+const { keyImage, stripImage } = require("./render");
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const port = arg("-port");
@@ -46,16 +47,24 @@ function saveSoon() {
   saveTimer = setTimeout(() => send({ event: "setGlobalSettings", context: pluginUUID, payload: engine.settings }), 750);
 }
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
-function keySvg(header, label) {
-  const size = label.length <= 3 ? 52 : label.length <= 5 ? 36 : 24;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
-<rect width="144" height="144" rx="16" fill="#10233f"/>
-<text x="72" y="34" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#7fb2ff" text-anchor="middle">${esc(header)}</text>
-<text x="72" y="${92 + size / 4}" font-family="Consolas, Segoe UI, Arial" font-size="${size}" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(label)}</text>
-</svg>`;
-  return "data:image/svg+xml;charset=utf8," + encodeURIComponent(svg);
+/** What the strip should show right now (pure data; drawn by render.stripImage). */
+function stripState() {
+  const c = engine.current();
+  const flash = engine.flashText();
+  const status = flash || engine.status;
+  if (!c) {
+    return { status, flash: !!flash, pos: "", value: "—", sub: engine.source === "auto" ? "no TCPs online" : "add TCPs in settings", hint: "" };
+  }
+  const n = c.list.length;
+  const prev = c.list[(c.i - 1 + n) % n].label;
+  const next = c.list[(c.i + 1) % n].label;
+  return {
+    status, flash: !!flash,
+    pos: `${c.i + 1}/${n}`,
+    value: c.entry.label,
+    sub: c.entry.sub || "",
+    hint: n > 2 ? `‹ ${prev}      ${next} ›` : n === 2 ? `‹ ${next} ›` : "",
+  };
 }
 
 function sendIfChanged(context, msg) {
@@ -67,28 +76,14 @@ function sendIfChanged(context, msg) {
 
 function render() {
   const c = engine.current();
-  const flash = engine.flashText();
+  const strip = stripImage(stripState());
   for (const [context, action] of contexts) {
     if (action === DIAL) {
-      let payload;
-      if (!c) {
-        payload = { title: flash || engine.status, pos: "", value: "—", sub: engine.source === "auto" ? "no TCPs online" : "add TCPs in settings", hint: "" };
-      } else {
-        const n = c.list.length;
-        const prev = c.list[(c.i - 1 + n) % n].label;
-        const next = c.list[(c.i + 1) % n].label;
-        payload = {
-          title: flash || engine.status,
-          pos: `${c.i + 1}/${n}`,
-          value: c.entry.label,
-          sub: c.entry.sub || "",
-          hint: n > 2 ? `‹ ${prev}      ${next} ›` : n === 2 ? `‹ ${next} ›` : "",
-        };
-      }
-      sendIfChanged(context, { event: "setFeedback", context, payload });
+      // The whole strip is one image, so the hardware can never show half an update.
+      sendIfChanged(context, { event: "setFeedback", context, payload: { canvas: strip } });
     } else if (KEY_HEADERS[action]) {
       const label = c ? c.entry.label + (SUFFIX[action] || "") : "—";
-      sendIfChanged(context, { event: "setImage", context, payload: { image: keySvg(KEY_HEADERS[action], label), target: 0 } });
+      sendIfChanged(context, { event: "setImage", context, payload: { image: keyImage(KEY_HEADERS[action], label), target: 0 } });
     }
   }
   if (piContext) {
@@ -137,9 +132,6 @@ function onMessage(msg) {
       if (Date.now() - engine.lastRefreshAt > FEED_EVERY_MS) refresh(true);
       break;
     case "willDisappear":
-      // Best effort only: Stream Deck mostly ignores this. What actually stops stale copies
-      // on the hardware strip after a move is the full-size background in layouts/strip.json.
-      if (contexts.get(context) === DIAL) send({ event: "setFeedback", context, payload: { title: "", pos: "", value: "", sub: "", hint: "" } });
       contexts.delete(context);
       lastSent.delete(context);
       break;

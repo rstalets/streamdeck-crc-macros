@@ -76,16 +76,17 @@ Fixtures are the ZLA ARTCC data and a real vNAS feed snapshot with names and CID
 
 ## How it works
 
-- `bin/plugin.js`: Stream Deck wiring. Talks to Stream Deck over its local WebSocket, draws the touch strip and key images, and runs a 5-second tick while an action is visible.
+- `bin/plugin.js`: Stream Deck wiring. Talks to Stream Deck over its local WebSocket and runs a 5-second tick while an action is visible.
+- `bin/render.js`: draws the key images and the touch strip as complete SVG images.
 - `bin/engine.js`: decides what's on the dial (auto list or manual fallback), the selection, and the status line.
 - `bin/crc.js`: reads CRC's logs, profiles and ARTCC data; checks whether CRC.exe is running.
 - `bin/roster.js`: pure logic that turns ARTCC data + the live feed into the ordered TCP list.
 - `src/typer.cs` → `bin/typer.exe`: a tiny helper the plugin runs on each handoff. It types the text into the focused window with the Win32 `SendInput` API (the same API BarRaider SuperMacro uses), then exits.
-- `pi/settings.html`: the settings panel. `layouts/strip.json`: the touch strip layout.
+- `pi/settings.html`: the settings panel. `layouts/strip.json`: the touch strip layout, which is a single full-size image (`canvas`) that the plugin redraws in one piece.
 
 ## Troubleshooting
 
 - **Errors:** the plugin writes them to `tcphandoff.log` in its install folder (`%APPDATA%\Elgato\StreamDeck\Plugins\com.local.tcphandoff.sdPlugin`).
-- **The touch strip only shows "TCP Selector (dial)" and a small icon:** Stream Deck is using its default strip layout for that dial. This happened once after a layout that Stream Deck rejected was installed; Stream Deck kept the default for that dial slot until restarted. Quit Stream Deck from the tray icon and start it again, or drag a fresh **TCP Selector** onto the dial. `test/layout.test.js` checks the layout against the rules Stream Deck enforces (inside 200×100, no overlapping elements on the same zOrder) so it doesn't happen again.
-- **Moving the dial leaves a stale copy on the hardware strip** (the app looks right, the deck doesn't): the layout needs a full-size background element under everything, like Elgato's own layouts. Without it the deck kept the old pixels in the section the dial left. `layouts/strip.json` starts with one (`imgs/strip-bg.svg`), and the layout test checks it's there. The plugin also re-sends the strip 0.4 s and 1.5 s after a dial appears, and forces a full redraw every 30 s, because the deck could miss the very first update to a newly placed dial.
+- **The touch strip only shows "TCP Selector (dial)" and a small icon:** Stream Deck is using its default strip layout for that dial. This happened once after Stream Deck rejected a layout (overlapping elements); it kept the default for that dial slot until restarted. Quit Stream Deck from the tray icon and start it again, or drag a fresh **TCP Selector** onto the dial.
+- **The deck shows something different from the Stream Deck app** (stale copies after moving the dial, or a new TCP over an old position name): the Stream Deck + XL hardware didn't reliably redraw a strip made of separate text elements. Since 2.1.0 the strip is one full-size image that's replaced in one piece, which fixed both on the device. The plugin also re-sends the strip 0.4 s and 1.5 s after a dial appears, and forces a full redraw every 30 s. The Stream Deck app's preview isn't proof; check the deck itself.
 - **Changes don't install:** Stream Deck skips an install whose version matches the installed one. Bump `Version` in `manifest.json` before rebuilding.

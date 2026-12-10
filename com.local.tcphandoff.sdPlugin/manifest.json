@@ -3,7 +3,7 @@
   "Name": "TCP Handoff",
   "Author": "local",
   "Description": "Pick a handoff TCP with a dial, type it with a key. Auto-fills from CRC and the vNAS live feed. For VATSIM controlling.",
-  "Version": "2.0.11.0",
+  "Version": "2.1.0.0",
   "SDKVersion": 2,
   "CodePath": "bin/plugin.js",
   "Icon": "imgs/plugin",

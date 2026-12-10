@@ -1,7 +1,8 @@
-// Stream Deck rules for dial (touch strip) layouts, learned the hard way:
+// Stream Deck rules for dial (touch strip) layouts, learned the hard way on the hardware:
 // - elements on the same zOrder must not overlap, or Stream Deck rejects the whole layout;
-// - without a full-size background element, the hardware strip keeps stale pixels when the
-//   dial is moved to another slot (Elgato's own layouts all start with a full-size background).
+// - without a full-size background, the strip kept stale pixels after the dial was moved;
+// - with separate text elements, the strip sometimes redrew only some of them.
+// So the layout is a single full-size image ("canvas") that the plugin redraws in one piece.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,37 +11,48 @@ const path = require("path");
 const PLUGIN = path.join(__dirname, "..", "com.local.tcphandoff.sdPlugin");
 const layout = require(path.join(PLUGIN, "layouts", "strip.json"));
 const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN, "manifest.json"), "utf8"));
+const { stripImage, keyImage, fit } = require(path.join(PLUGIN, "bin", "render.js"));
 
-test("layout elements stay inside 200x100", () => {
-  for (const { key, rect: [x, y, w, h] } of layout.items) {
-    assert.ok(x >= 0 && y >= 0 && x + w <= 200 && y + h <= 100, `${key} is outside the strip`);
-  }
+const svgOf = (dataUrl) => {
+  assert.match(dataUrl, /^data:image\/svg\+xml;base64,/);
+  return Buffer.from(dataUrl.split(",")[1], "base64").toString("utf8");
+};
+
+test("layout is one full-size image with a default picture", () => {
+  assert.equal(layout.items.length, 1);
+  const [canvas] = layout.items;
+  assert.equal(canvas.key, "canvas");
+  assert.equal(canvas.type, "pixmap");
+  assert.deepEqual(canvas.rect, [0, 0, 200, 100]);
+  assert.ok(fs.existsSync(path.join(PLUGIN, canvas.value)), `${canvas.value} is missing`);
 });
 
-test("elements on the same zOrder never overlap", () => {
-  const items = layout.items;
-  for (let i = 0; i < items.length; i++) {
-    for (let j = i + 1; j < items.length; j++) {
-      if ((items[i].zOrder ?? 0) !== (items[j].zOrder ?? 0)) continue;
-      const [ax, ay, aw, ah] = items[i].rect;
-      const [bx, by, bw, bh] = items[j].rect;
-      const overlap = ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
-      assert.ok(!overlap, `${items[i].key} overlaps ${items[j].key}`);
-    }
-  }
-});
-
-test("a full-size background sits under everything", () => {
-  const bg = layout.items[0];
-  assert.equal(bg.type, "pixmap");
-  assert.deepEqual(bg.rect, [0, 0, 200, 100]);
-  for (const it of layout.items.slice(1)) assert.ok((it.zOrder ?? 0) > (bg.zOrder ?? 0), `${it.key} must be above the background`);
-  assert.ok(fs.existsSync(path.join(PLUGIN, bg.value)), `${bg.value} is missing`);
-});
-
-test("manifest points at this layout, and every key the plugin sends exists", () => {
+test("manifest points at this layout", () => {
   const dial = manifest.Actions.find((a) => a.UUID.endsWith(".dial"));
   assert.equal(dial.Encoder.layout, "layouts/strip.json");
-  const keys = new Set(layout.items.map((i) => i.key));
-  for (const k of ["title", "pos", "value", "sub", "hint"]) assert.ok(keys.has(k), k);
+});
+
+test("strip image contains every line and covers the whole strip", () => {
+  const svg = svgOf(stripImage({ status: "TEST · SBA_TWR", pos: "1/1", value: "1H", sub: "Harbor", hint: "" }));
+  assert.match(svg, /width="200" height="100"/);
+  assert.match(svg, /<rect width="200" height="100"/); // background painted edge to edge
+  for (const t of ["TEST · SBA_TWR", "1/1", ">1H<", "Harbor"]) assert.ok(svg.includes(t), t);
+});
+
+test("empty state: dash and 'no TCPs online', no leftovers", () => {
+  const svg = svgOf(stripImage({ status: "TEST · SAN_TWR", value: "—", sub: "no TCPs online" }));
+  assert.ok(svg.includes(">—<"));
+  assert.ok(svg.includes("no TCPs online"));
+});
+
+test("text is escaped and long text is shortened", () => {
+  const svg = svgOf(stripImage({ status: "<b>&\"x\"", value: "1H", sub: "A".repeat(60) }));
+  assert.ok(svg.includes("&lt;b&gt;&amp;&quot;x&quot;"));
+  assert.ok(!svg.includes("A".repeat(29)));
+  assert.equal(fit("Consolidated (Getty) West Area", 10), "Consolida…");
+});
+
+test("key image shows header and TCP", () => {
+  const svg = svgOf(keyImage("PO", "5W*"));
+  assert.ok(svg.includes(">PO<") && svg.includes(">5W*<"));
 });
