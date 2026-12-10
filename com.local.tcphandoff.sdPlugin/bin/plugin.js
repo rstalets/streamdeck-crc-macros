@@ -1,11 +1,14 @@
 // TCP Handoff - Stream Deck plugin
-// Dial: rotate to pick a TCP, press to type it.
+// Dial: rotate to pick a TCP, press to type it, tap the strip to go back to the first.
 // Key ("HO"): types whatever TCP the dial has selected.
 // Key ("PO"): types the selected TCP followed by "*" (point out).
+// In Auto mode the list comes from CRC (where you are) + the vNAS live feed (who's on).
 "use strict";
 const path = require("path");
 const fs = require("fs");
 const { execFile } = require("child_process");
+const crc = require("./crc");
+const { Engine, FEED_EVERY_MS } = require("./engine");
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const port = arg("-port");
@@ -14,36 +17,25 @@ const registerEvent = arg("-registerEvent");
 
 const TYPER = path.join(__dirname, "typer.exe");
 const LOG = path.join(__dirname, "..", "tcphandoff.log");
-const log = (m) => { try { fs.appendFileSync(LOG, `${new Date().toISOString()} ${m}\n`); } catch {} };
+const log = (m) => {
+  try {
+    if (fs.existsSync(LOG) && fs.statSync(LOG).size > 512 * 1024) fs.renameSync(LOG, LOG + ".old");
+    fs.appendFileSync(LOG, `${new Date().toISOString()} ${m}\n`);
+  } catch {}
+};
 
 const DIAL = "com.local.tcphandoff.dial";
 const KEY = "com.local.tcphandoff.key";
 const PO = "com.local.tcphandoff.po";
 const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
 const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP
+const TICK_MS = 5000;
 
-const DEFAULTS = { tcps: "C25\n6G\n5W", index: 0, resetAfter: false, delay: 10 };
-let settings = { ...DEFAULTS };
-const contexts = new Map(); // context -> action uuid
-
-// "Getty=6G" -> { label: "Getty", text: "6G" };  "6G" -> { label: "6G", text: "6G" }
-function entries() {
-  return String(settings.tcps || "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const eq = l.indexOf("=");
-      return eq > 0 ? { label: l.slice(0, eq).trim(), text: l.slice(eq + 1).trim() } : { label: l, text: l };
-    });
-}
-
-function current() {
-  const list = entries();
-  if (!list.length) return null;
-  const i = ((settings.index % list.length) + list.length) % list.length;
-  return { list, i, entry: list[i] };
-}
+const engine = new Engine({ crc, log });
+const contexts = new Map(); // context -> action uuid (visible actions only)
+const lastSent = new Map(); // context -> last payload JSON (skip duplicate redraws)
+let piContext = null;       // context whose settings panel is open
+let piAction = null;
 
 let ws;
 const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
@@ -51,7 +43,7 @@ const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
 let saveTimer;
 function saveSoon() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => send({ event: "setGlobalSettings", context: pluginUUID, payload: settings }), 750);
+  saveTimer = setTimeout(() => send({ event: "setGlobalSettings", context: pluginUUID, payload: engine.settings }), 750);
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -66,39 +58,62 @@ function keySvg(header, label) {
   return "data:image/svg+xml;charset=utf8," + encodeURIComponent(svg);
 }
 
+function sendIfChanged(context, msg) {
+  const j = JSON.stringify(msg);
+  if (lastSent.get(context) === j) return;
+  lastSent.set(context, j);
+  send(msg);
+}
+
 function render() {
-  const c = current();
+  const c = engine.current();
+  const flash = engine.flashText();
   for (const [context, action] of contexts) {
     if (action === DIAL) {
-      if (!c) { send({ event: "setFeedback", context, payload: { value: "—", hint: "add TCPs in settings" } }); continue; }
-      const n = c.list.length;
-      const prev = c.list[(c.i - 1 + n) % n].label;
-      const next = c.list[(c.i + 1) % n].label;
-      send({
-        event: "setFeedback",
-        context,
-        payload: {
-          title: "HANDOFF TO",
-          value: c.entry.label,
-          hint: n > 2 ? `‹ ${prev}      ${next} ›` : n === 2 ? `‹ ${next} ›` : "",
+      let payload;
+      if (!c) {
+        payload = { title: flash || engine.status, pos: "", value: "—", sub: engine.source === "auto" ? "no TCPs online" : "add TCPs in settings", hint: "" };
+      } else {
+        const n = c.list.length;
+        const prev = c.list[(c.i - 1 + n) % n].label;
+        const next = c.list[(c.i + 1) % n].label;
+        payload = {
+          title: flash || engine.status,
           pos: `${c.i + 1}/${n}`,
-        },
-      });
+          value: c.entry.label,
+          sub: c.entry.sub || "",
+          hint: n > 2 ? `‹ ${prev}      ${next} ›` : n === 2 ? `‹ ${next} ›` : "",
+        };
+      }
+      sendIfChanged(context, { event: "setFeedback", context, payload });
     } else if (KEY_HEADERS[action]) {
       const label = c ? c.entry.label + (SUFFIX[action] || "") : "—";
-      send({ event: "setImage", context, payload: { image: keySvg(KEY_HEADERS[action], label), target: 0 } });
+      sendIfChanged(context, { event: "setImage", context, payload: { image: keySvg(KEY_HEADERS[action], label), target: 0 } });
     }
+  }
+  if (piContext) {
+    send({ event: "sendToPropertyInspector", action: piAction, context: piContext, payload: { status: engine.status, detail: engine.detail, source: engine.source } });
   }
 }
 
+let refreshing = null;
+function refresh(force = false) {
+  if (refreshing) return refreshing;
+  refreshing = engine
+    .refresh({ force })
+    .catch((e) => log(`refresh error: ${e.stack || e}`))
+    .finally(() => { refreshing = null; render(); });
+  return refreshing;
+}
+
 function handoff(context, suffix = "") {
-  const c = current();
+  const c = engine.current();
   if (!c) { send({ event: "showAlert", context }); return; }
-  execFile(TYPER, [c.entry.text + suffix,String(settings.delay ?? 10)], { windowsHide: true }, (err) => {
+  execFile(TYPER, [c.entry.text + suffix, String(engine.settings.delay ?? 10)], { windowsHide: true }, (err) => {
     if (err) { log(`typer failed: ${err.message}`); send({ event: "showAlert", context }); }
   });
-  if (settings.resetAfter && settings.index !== 0) {
-    settings.index = 0;
+  if (engine.settings.resetAfter && c.i !== 0) {
+    engine.selectFirst();
     saveSoon();
     render();
   }
@@ -109,43 +124,48 @@ function onMessage(msg) {
   switch (event) {
     case "willAppear":
       contexts.set(context, action);
+      lastSent.delete(context);
+      // Coming back from another profile/page: show what we have, then refresh if stale.
       render();
+      if (Date.now() - engine.lastRefreshAt > FEED_EVERY_MS) refresh(true);
       break;
     case "willDisappear":
       contexts.delete(context);
+      lastSent.delete(context);
       break;
-    case "dialRotate": {
-      const c = current();
-      if (!c) break;
-      settings.index = ((c.i + payload.ticks) % c.list.length + c.list.length) % c.list.length;
+    case "dialRotate":
+      engine.rotate(payload.ticks);
+      engine.flash = null;
       render();
       saveSoon();
       break;
-    }
     case "dialDown":
     case "keyDown":
       handoff(context, SUFFIX[action] || "");
       break;
     case "touchTap":
-      // Tap the strip to jump back to the first TCP in the list.
-      settings.index = 0;
+      engine.selectFirst();
       render();
       saveSoon();
       break;
     case "didReceiveGlobalSettings":
-      settings = { ...DEFAULTS, ...(payload && payload.settings) };
+      engine.setSettings((payload && payload.settings) || {});
+      refresh(true);
+      break;
+    case "propertyInspectorDidAppear":
+      piContext = context;
+      piAction = action;
       render();
       break;
+    case "propertyInspectorDidDisappear":
+      if (piContext === context) piContext = null;
+      break;
     case "sendToPlugin":
-      // From the settings panel: update the list / options, keep the current selection if possible.
-      if (payload && typeof payload === "object") {
-        const before = current();
-        settings = { ...settings, ...payload };
-        if (before) {
-          const j = entries().findIndex((e) => e.label === before.entry.label);
-          settings.index = j >= 0 ? j : 0;
-        }
-        send({ event: "setGlobalSettings", context: pluginUUID, payload: settings });
+      if (payload && typeof payload === "object" && !payload.request) {
+        engine.setSettings({ ...engine.settings, ...payload });
+        send({ event: "setGlobalSettings", context: pluginUUID, payload: engine.settings });
+        refresh(true);
+      } else {
         render();
       }
       break;
@@ -164,6 +184,9 @@ function connect() {
   ws.onclose = () => process.exit(0);
   ws.onerror = (e) => log(`ws error: ${e.message || e}`);
 }
+
+// Only does work while one of our actions is on screen.
+setInterval(() => { if (contexts.size) refresh(false); else if (engine.flashText()) render(); }, TICK_MS);
 
 if (typeof WebSocket === "undefined") log("This Node.js has no built-in WebSocket; need Node 22+.");
 else connect();

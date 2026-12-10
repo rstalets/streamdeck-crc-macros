@@ -2,8 +2,8 @@
   "UUID": "com.local.tcphandoff",
   "Name": "TCP Handoff",
   "Author": "local",
-  "Description": "Pick a handoff TCP with a dial, type it with a key. For VATSIM controlling.",
-  "Version": "1.1.0.0",
+  "Description": "Pick a handoff TCP with a dial, type it with a key. Auto-fills from CRC and the vNAS live feed. For VATSIM controlling.",
+  "Version": "2.0.7.0",
   "SDKVersion": 2,
   "CodePath": "bin/plugin.js",
   "Icon": "imgs/plugin",
@@ -20,11 +20,11 @@
       "Icon": "imgs/action-dial",
       "Controllers": ["Encoder"],
       "Encoder": {
-        "layout": "layouts/dial.json",
+        "layout": "layouts/strip.json",
         "TriggerDescription": {
           "Rotate": "Choose TCP",
           "Push": "Type selected TCP",
-          "Touch": "Back to first TCP"
+          "Touch": "Back to first TCP in the list"
         }
       },
       "States": [{ "Image": "imgs/key" }],

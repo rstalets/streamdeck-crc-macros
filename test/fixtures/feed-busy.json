@@ -1,0 +1,2263 @@
+{
+ "updatedAt": "2026-12-10T02:10:52.0463863Z",
+ "controllers": [
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "SCT",
+   "primaryPositionId": "01H1NQ7GPMHQPHDED9V9Z13GKB",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SCT",
+     "facilityName": "Southern California TRACON",
+     "positionId": "01H1NQ7GPMHQPHDED9V9Z13GKB",
+     "positionName": "Consolidated (Getty)",
+     "positionShortName": "GTYR",
+     "positionType": "Tracon",
+     "radioName": "SoCal Approach",
+     "defaultCallsign": "SCT_APP",
+     "frequency": 128050000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 6,
+      "sectorId": "G",
+      "areaId": "01G914XZ0AWYSDXENYN7TZEY4P",
+      "assumedTcps": [
+       "6G",
+       "1M",
+       "1V",
+       "1J",
+       "1X",
+       "1W",
+       "1F",
+       "2D",
+       "2A",
+       "2F",
+       "2G",
+       "2U",
+       "2Q",
+       "2Z",
+       "3P",
+       "3I",
+       "3N",
+       "3V",
+       "3S",
+       "3D",
+       "4Y",
+       "4A",
+       "4B",
+       "4R",
+       "4S",
+       "4T",
+       "5W",
+       "5D",
+       "5M",
+       "5E",
+       "5N",
+       "5Z",
+       "6S",
+       "6L",
+       "6N",
+       "6X",
+       "6K"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T02:02:05.9957833Z",
+   "vatsimData": {
+    "cid": "1000000",
+    "realName": "Controller 0",
+    "controllerInfo": "",
+    "userRating": "Instructor1",
+    "requestedRating": "Controller1",
+    "callsign": "SCT_1_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 128050000
+   }
+  },
+  {
+   "artccId": "ZDV",
+   "primaryFacilityId": "ZDV",
+   "primaryPositionId": "01G933MDZH1A8ZQGTZVTSCW3YX",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "ZDV",
+     "facilityName": "Denver ARTCC",
+     "positionId": "01G933MDZH1A8ZQGTZVTSCW3YX",
+     "positionName": "17 - Hill City High",
+     "positionShortName": null,
+     "positionType": "Artcc",
+     "radioName": "Denver Center",
+     "defaultCallsign": "DEN_17_CTR",
+     "frequency": 127650000,
+     "isPrimary": true,
+     "isActive": false,
+     "eramData": {
+      "sectorId": "17"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "COS",
+     "facilityName": "Springs ATCT/TRACON",
+     "positionId": "01GH84FK5716M8PDR54A2XER05",
+     "positionName": "Departure Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Springs Approach",
+     "defaultCallsign": "COS_APP",
+     "frequency": 124000000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "A",
+      "areaId": "01GH847YZHGNSBEF7Q3Z6XJARJ",
+      "assumedTcps": [
+       "1A",
+       "1V"
+      ]
+     }
+    },
+    {
+     "facilityId": "CYS",
+     "facilityName": "CYS RAPCON",
+     "positionId": "01HB76K2CMWNP8QTMK7DXEN0E5",
+     "positionName": "Approach",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Cheyenne Approach",
+     "defaultCallsign": "CYS_APP",
+     "frequency": 124550000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "A",
+      "areaId": "01HB76GMGYV52HPS0D6H1K2YZE",
+      "assumedTcps": [
+       "1A"
+      ]
+     }
+    },
+    {
+     "facilityId": "RCA",
+     "facilityName": "Ellsworth RAPCON/ATCT",
+     "positionId": "01H58GEK54H98KV4HSXBZT637V",
+     "positionName": "Approach Control",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Ellsworth Approach",
+     "defaultCallsign": "RCA_APP",
+     "frequency": 119500000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "A",
+      "areaId": "01H5AYMCP536ZWZTPAT04Q2WCD",
+      "assumedTcps": [
+       "1A"
+      ]
+     }
+    },
+    {
+     "facilityId": "D01",
+     "facilityName": "Denver TRACON",
+     "positionId": "01G91HWK4XJSZ13S2JQEQR9CXH",
+     "positionName": "Rush - AR4",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Denver Approach",
+     "defaultCallsign": "DEN_X_APP",
+     "frequency": 126550000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "X",
+      "areaId": "01G91H5AT6MD1DQHZ4V2VK7ZTB",
+      "assumedTcps": [
+       "1X",
+       "1G",
+       "1H",
+       "1I",
+       "1S",
+       "1A",
+       "1D",
+       "1J",
+       "1L",
+       "1N",
+       "1R",
+       "1W",
+       "1E",
+       "1O",
+       "1T"
+      ]
+     }
+    },
+    {
+     "facilityId": "EGE",
+     "facilityName": "Eagle ATCT",
+     "positionId": "01H581TFAG6YNS5T798TJ0SRVZ",
+     "positionName": "Local Control",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Eagle Tower",
+     "defaultCallsign": "EGE_TWR",
+     "frequency": 119800000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 4,
+      "sectorId": "T",
+      "areaId": "01HHD28G7PH5HTN423SKEQ0NT3",
+      "assumedTcps": [
+       "4T"
+      ]
+     }
+    },
+    {
+     "facilityId": "ASE",
+     "facilityName": "Aspen TRACAB",
+     "positionId": "01GG8RS07YMFBN5A6PXKRBE0Z1",
+     "positionName": "Approach",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Aspen Approach",
+     "defaultCallsign": "ASE_APP",
+     "frequency": 123800000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "A",
+      "areaId": "01GG8RJKJVZJVQMSYXMZMWS3TN",
+      "assumedTcps": [
+       "1A"
+      ]
+     }
+    },
+    {
+     "facilityId": "D01",
+     "facilityName": "Denver TRACON",
+     "positionId": "01G91JJN77Z401PMCTJ4104RCB",
+     "positionName": "Junction Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Denver Approach",
+     "defaultCallsign": "GJT_APP",
+     "frequency": 119700000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 4,
+      "sectorId": "J",
+      "areaId": "01G91HC1CMZ643JENSJ59AYYD1",
+      "assumedTcps": [
+       "4J"
+      ]
+     }
+    }
+   ],
+   "isActive": false,
+   "isObserver": false,
+   "loginTime": "2026-12-09T20:57:50.2556865Z",
+   "vatsimData": {
+    "cid": "1000001",
+    "realName": "Controller 1",
+    "controllerInfo": "",
+    "userRating": "Controller1",
+    "requestedRating": "Controller1",
+    "callsign": "DEN_17_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 199998000
+   }
+  },
+  {
+   "artccId": "ZBW",
+   "primaryFacilityId": "BTV",
+   "primaryPositionId": "01G9BQY8DQ5VJX8JVXM9V4DHEF",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "BTV",
+     "facilityName": "Burlington ATCT/TRACON",
+     "positionId": "01G9BQY8DQ5VJX8JVXM9V4DHEF",
+     "positionName": "East Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Burlington Approach",
+     "defaultCallsign": "BTV_APP",
+     "frequency": 121100000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "E",
+      "areaId": "01G9BQW0CP75VV1CAGXVCN9CT9",
+      "assumedTcps": [
+       "1E",
+       "1F",
+       "1W"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:26:41.2721232Z",
+   "vatsimData": {
+    "cid": "1000002",
+    "realName": "Controller 2",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "BTV_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 121100000
+   }
+  },
+  {
+   "artccId": "ZMA",
+   "primaryFacilityId": "TPA",
+   "primaryPositionId": "01GFER9BDMJPWQVE4N18T8N7ND",
+   "role": "Observer",
+   "positions": [
+    {
+     "facilityId": "TPA",
+     "facilityName": "Tampa ATCT",
+     "positionId": "01GFER9BDMJPWQVE4N18T8N7ND",
+     "positionName": "East Satellite",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Tampa Approach",
+     "defaultCallsign": "TPA_L_APP",
+     "frequency": 120475000,
+     "isPrimary": true,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "L",
+      "areaId": "01GTHKG708WXNYY3P9A4ENKG44",
+      "assumedTcps": [
+       "1L",
+       "1B",
+       "1E",
+       "1D",
+       "1P",
+       "1W",
+       "1F",
+       "1R",
+       "1S",
+       "1G",
+       "1M"
+      ]
+     }
+    }
+   ],
+   "isActive": false,
+   "isObserver": true,
+   "loginTime": "2026-12-09T23:08:43.254527Z",
+   "vatsimData": {
+    "cid": "1000003",
+    "realName": "Controller 3",
+    "controllerInfo": "",
+    "userRating": "Student2",
+    "requestedRating": "Student2",
+    "callsign": "1000003_OBS",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 199998000
+   }
+  },
+  {
+   "artccId": "ZFW",
+   "primaryFacilityId": "D10",
+   "primaryPositionId": "01GKZTP067830XCNP9F2H04F11",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "D10",
+     "facilityName": "Dallas Fort-Worth TRACON",
+     "positionId": "01GKZTP067830XCNP9F2H04F11",
+     "positionName": "Feeder East 1",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Lone Star Approach",
+     "defaultCallsign": "D10_E_APP",
+     "frequency": 125025000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "E",
+      "areaId": "01GP4Y37G5CY6D95CF586G76TM",
+      "assumedTcps": [
+       "1E",
+       "1A",
+       "1G",
+       "1J",
+       "1H",
+       "1L",
+       "1N",
+       "1F",
+       "1K",
+       "1M",
+       "1B",
+       "1D",
+       "1T",
+       "1P",
+       "1R",
+       "1X",
+       "1S",
+       "1V",
+       "1U",
+       "1Q",
+       "1Z",
+       "1W",
+       "1Y"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T01:40:44.7649891Z",
+   "vatsimData": {
+    "cid": "1000004",
+    "realName": "Controller 4",
+    "controllerInfo": "",
+    "userRating": "Controller1",
+    "requestedRating": "Controller1",
+    "callsign": "D10_E_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 125025000
+   }
+  },
+  {
+   "artccId": "ZMA",
+   "primaryFacilityId": "MIA",
+   "primaryPositionId": "01GFENJ4X8TZ7YFMZ6JP59Z010",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "MIA",
+     "facilityName": "Miami ATCT",
+     "positionId": "01GFENJ4X8TZ7YFMZ6JP59Z010",
+     "positionName": "Miami North Departure",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Miami Approach",
+     "defaultCallsign": "MIA_D_DEP",
+     "frequency": 126850000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "D",
+      "areaId": "01GP77T4WWP8JPYE2EDM57KTG3",
+      "assumedTcps": [
+       "1D",
+       "1L",
+       "1G",
+       "1R",
+       "1F",
+       "1J",
+       "1W",
+       "1H",
+       "1S",
+       "1A",
+       "1V",
+       "1N",
+       "1Z",
+       "1Q"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:22:21.2235095Z",
+   "vatsimData": {
+    "cid": "1000005",
+    "realName": "Controller 5",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "MIA_D_DEP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 126850000
+   }
+  },
+  {
+   "artccId": "ZHU",
+   "primaryFacilityId": "ZHU",
+   "primaryPositionId": "01G90PRAR01VZ6WFJJEJE4DYJX",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "ZHU",
+     "facilityName": "Houston ARTCC",
+     "positionId": "01G90PRAR01VZ6WFJJEJE4DYJX",
+     "positionName": "46 Houston",
+     "positionShortName": null,
+     "positionType": "Artcc",
+     "radioName": "Houston Center",
+     "defaultCallsign": "HOU_46_CTR",
+     "frequency": 132775000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": {
+      "sectorId": "46"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "AUS",
+     "facilityName": "Austin ATCT/TRACON",
+     "positionId": "01H0E9CF7P2R14PQX0BJ4MJZB9",
+     "positionName": "West Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Austin Approach",
+     "defaultCallsign": "AUS_W_APP",
+     "frequency": 119000000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "W",
+      "areaId": "01GYMKTME5AY40655EQ2HGG4WH",
+      "assumedTcps": [
+       "1W"
+      ]
+     }
+    },
+    {
+     "facilityId": "I90",
+     "facilityName": "Houston TRACON",
+     "positionId": "01G901MXEJ5YKQXK7RD0ZSHZR5",
+     "positionName": "East Arrival",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Houston Approach",
+     "defaultCallsign": "I90_D_APP",
+     "frequency": 120050000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "D",
+      "areaId": "01GZDBYZXAZ4DGV26DXWEJ31FG",
+      "assumedTcps": [
+       "1D"
+      ]
+     }
+    },
+    {
+     "facilityId": "MSY",
+     "facilityName": "New Orleans ATCT/TRACON",
+     "positionId": "01GB3B881KXR9TA6N6WX42DDX8",
+     "positionName": "West Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "New Orleans Approach",
+     "defaultCallsign": "MSY_W_APP",
+     "frequency": 125500000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "W",
+      "areaId": "01GB3B962G7KYA0QBN253PAFQK",
+      "assumedTcps": [
+       "1W"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:42:14.7689932Z",
+   "vatsimData": {
+    "cid": "1000006",
+    "realName": "Controller 6",
+    "controllerInfo": "",
+    "userRating": "Controller3",
+    "requestedRating": "Controller3",
+    "callsign": "HOU_46_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 132775000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "ZLA",
+   "primaryPositionId": "01G90YHA3WB2GBHTH7GDZ1DTAQ",
+   "role": "Student",
+   "positions": [
+    {
+     "facilityId": "ZLA",
+     "facilityName": "Los Angeles ARTCC",
+     "positionId": "01G90YHA3WB2GBHTH7GDZ1DTAQ",
+     "positionName": "Sector 25",
+     "positionShortName": null,
+     "positionType": "Artcc",
+     "radioName": "Los Angeles Center",
+     "defaultCallsign": "LAX_25_CTR",
+     "frequency": 126525000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": {
+      "sectorId": "25"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "JCF",
+     "facilityName": "Joshua Control Facility",
+     "positionId": "01HCRKVXMT1YZZ8TF5MWK8W4ME",
+     "positionName": "Combined",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Joshua Approach",
+     "defaultCallsign": "JCF_APP",
+     "frequency": 124550000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "A",
+      "areaId": "01G90YZ9P6H6HKKJD4K6WDR5JA",
+      "assumedTcps": [
+       "1A",
+       "1I",
+       "1S",
+       "1W",
+       "1T",
+       "1P"
+      ]
+     }
+    },
+    {
+     "facilityId": "SCT",
+     "facilityName": "Southern California TRACON",
+     "positionId": "01H1NQ7GPMHQPHDED9V9Z13GKB",
+     "positionName": "Consolidated (Getty)",
+     "positionShortName": "GTYR",
+     "positionType": "Tracon",
+     "radioName": "SoCal Approach",
+     "defaultCallsign": "SCT_APP",
+     "frequency": 128050000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 6,
+      "sectorId": "G",
+      "areaId": "01G914XZ0AWYSDXENYN7TZEY4P",
+      "assumedTcps": [
+       "6G",
+       "1M",
+       "1V",
+       "1J",
+       "1X",
+       "1W",
+       "1F",
+       "2D",
+       "2A",
+       "2F",
+       "2G",
+       "2U",
+       "2Q",
+       "2Z",
+       "3P",
+       "3I",
+       "3N",
+       "3V",
+       "3S",
+       "3D",
+       "4Y",
+       "4A",
+       "4B",
+       "4R",
+       "4S",
+       "4T",
+       "5W",
+       "5D",
+       "5M",
+       "5E",
+       "5N",
+       "5Z",
+       "6S",
+       "6L",
+       "6N",
+       "6X",
+       "6K"
+      ]
+     }
+    },
+    {
+     "facilityId": "NYL",
+     "facilityName": "Yuma ",
+     "positionId": "01H246WBSYA3M77DYE5D1J0461",
+     "positionName": "Yuma Approach",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Yuma Approach",
+     "defaultCallsign": "NYL_APP",
+     "frequency": 124700000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "E",
+      "areaId": "01H1DSTFB7Q18XQ5M573GX1SGJ",
+      "assumedTcps": [
+       "1E",
+       "1F",
+       "1G"
+      ]
+     }
+    },
+    {
+     "facilityId": "SBA",
+     "facilityName": "Santa Barbara",
+     "positionId": "01G90MN6R8MGE3BEE4S951JPSJ",
+     "positionName": "Harbor",
+     "positionShortName": "HR",
+     "positionType": "Tracon",
+     "radioName": "Santa Barbara Approach",
+     "defaultCallsign": "SBA_H_APP",
+     "frequency": 125400000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "H",
+      "areaId": "01G90MFTN2XEVMX5EHZAD0Y6A2",
+      "assumedTcps": [
+       "1H",
+       "1E",
+       "1R",
+       "1I"
+      ]
+     }
+    },
+    {
+     "facilityId": "NTD",
+     "facilityName": "Point Mugu ",
+     "positionId": "01KJZJTNV7J87E96VPWM7KJ93Q",
+     "positionName": "Laguna",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Point Mugu Approach",
+     "defaultCallsign": "NTD_APP",
+     "frequency": 124700000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "L",
+      "areaId": "01G90MYWJBNPWP8QXSTB97NKKH",
+      "assumedTcps": [
+       "1L",
+       "1F",
+       "1H"
+      ]
+     }
+    },
+    {
+     "facilityId": "BFL",
+     "facilityName": "Bakersfield",
+     "positionId": "01GFH40CWA24Q6JW8FWWYNM7AS",
+     "positionName": "South Approach",
+     "positionShortName": "STHR",
+     "positionType": "Tracon",
+     "radioName": "Bakersfield Approach",
+     "defaultCallsign": "BFL_S_APP",
+     "frequency": 118800000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "S",
+      "areaId": "01GFH3WKAZEMHABX7115SPP0MB",
+      "assumedTcps": [
+       "1S",
+       "1N"
+      ]
+     }
+    },
+    {
+     "facilityId": "L30",
+     "facilityName": "Las Vegas TRACON",
+     "positionId": "01G90ZME1W692E11A8CWZPK1DM",
+     "positionName": "Final",
+     "positionShortName": "FNL",
+     "positionType": "Tracon",
+     "radioName": "Las Vegas Approach",
+     "defaultCallsign": "LAS_F_APP",
+     "frequency": 135000000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "F",
+      "areaId": "01G90K96HBR726AQPYFA9HNXVF",
+      "assumedTcps": [
+       "1F",
+       "1B",
+       "1D",
+       "1M",
+       "1K",
+       "1Y",
+       "1G",
+       "1I",
+       "1L",
+       "1T"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:35:14.0718815Z",
+   "vatsimData": {
+    "cid": "1000007",
+    "realName": "Controller 7",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "LAX_25_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 126525000
+   }
+  },
+  {
+   "artccId": "ZMA",
+   "primaryFacilityId": "FLL",
+   "primaryPositionId": "01GFEMDVWKBC7M0E6Y9P9X3YAE",
+   "role": "Observer",
+   "positions": [
+    {
+     "facilityId": "FLL",
+     "facilityName": "Fort Lauderdale ATCT",
+     "positionId": "01GFEMDVWKBC7M0E6Y9P9X3YAE",
+     "positionName": "Ground Control North",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "Fort Lauderdale Ground",
+     "defaultCallsign": "FLL_N_GND",
+     "frequency": 121400000,
+     "isPrimary": true,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "O",
+      "areaId": "01HBR6CV6DM2F6CAMMBW8Z9K29",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": false,
+   "isObserver": true,
+   "loginTime": "2026-12-10T01:18:46.8670198Z",
+   "vatsimData": {
+    "cid": "1000008",
+    "realName": "Controller 8",
+    "controllerInfo": "",
+    "userRating": "Observer",
+    "requestedRating": "Observer",
+    "callsign": "1000008_OBS",
+    "facilityType": "Ground",
+    "primaryFrequency": 199998000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "LAS",
+   "primaryPositionId": "01G90KE1P8BGYM1K95PZSMSJSA",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "LAS",
+     "facilityName": "Harry Reid International",
+     "positionId": "01G90KE1P8BGYM1K95PZSMSJSA",
+     "positionName": "Local One",
+     "positionShortName": "LC1",
+     "positionType": "Atct",
+     "radioName": "Las Vegas Tower",
+     "defaultCallsign": "LAS_E_TWR",
+     "frequency": 119900000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "Q",
+      "areaId": "01H1DM1CK3Q6ZDKR28K5DMSPQ4",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:45:17.9580206Z",
+   "vatsimData": {
+    "cid": "1000009",
+    "realName": "Controller 9",
+    "controllerInfo": "",
+    "userRating": "Instructor1",
+    "requestedRating": "Instructor1",
+    "callsign": "LAS_E_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 119900000
+   }
+  },
+  {
+   "artccId": "ZTL",
+   "primaryFacilityId": "ZTL",
+   "primaryPositionId": "01GGTV3SAQZ4G2DE7NNNR2R5W3",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "ZTL",
+     "facilityName": "Atlanta ARTCC",
+     "positionId": "01GGTV3SAQZ4G2DE7NNNR2R5W3",
+     "positionName": "43 Pulaski High",
+     "positionShortName": null,
+     "positionType": "Artcc",
+     "radioName": "Atlanta Center",
+     "defaultCallsign": "ATL_CTR",
+     "frequency": 132975000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": {
+      "sectorId": "43"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "CLT",
+     "facilityName": "Charlotte ATCT/TRACON",
+     "positionId": "01GWGA32BJCMDAVA49APG6FVB8",
+     "positionName": "Departure Radar West",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Charlotte Departure",
+     "defaultCallsign": "CLT_APP",
+     "frequency": 120500000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "W",
+      "areaId": "01GWG95N3JZT0HGGVQ2KKWGV8Q",
+      "assumedTcps": [
+       "1W",
+       "1E",
+       "1H",
+       "1U",
+       "1D",
+       "1S",
+       "1N",
+       "1Q"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T01:44:13.4569321Z",
+   "vatsimData": {
+    "cid": "1000010",
+    "realName": "Controller 10",
+    "controllerInfo": "",
+    "userRating": "Controller1",
+    "requestedRating": "Controller1",
+    "callsign": "ATL_2_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 132975000
+   }
+  },
+  {
+   "artccId": "ZMA",
+   "primaryFacilityId": "FLL",
+   "primaryPositionId": "01GFEMDVWKBC7M0E6Y9P9X3YAE",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "FLL",
+     "facilityName": "Fort Lauderdale ATCT",
+     "positionId": "01GFEMDVWKBC7M0E6Y9P9X3YAE",
+     "positionName": "Ground Control North",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "Fort Lauderdale Ground",
+     "defaultCallsign": "FLL_N_GND",
+     "frequency": 121400000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "O",
+      "areaId": "01HBR6CV6DM2F6CAMMBW8Z9K29",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:59:43.8911519Z",
+   "vatsimData": {
+    "cid": "1000011",
+    "realName": "Controller 11",
+    "controllerInfo": "",
+    "userRating": "Student1",
+    "requestedRating": "Student1",
+    "callsign": "FLL_N_GND",
+    "facilityType": "Ground",
+    "primaryFrequency": 121400000
+   }
+  },
+  {
+   "artccId": "ZID",
+   "primaryFacilityId": "ZID",
+   "primaryPositionId": "01GFTXMTZDDJ9XKMJ7AX0EXKQF",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "ZID",
+     "facilityName": "Indianapolis ARTCC",
+     "positionId": "01GFTXMTZDDJ9XKMJ7AX0EXKQF",
+     "positionName": "Falmouth 83",
+     "positionShortName": "FLM 83",
+     "positionType": "Artcc",
+     "radioName": "Indy Center",
+     "defaultCallsign": "IND_83_CTR",
+     "frequency": 128225000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": {
+      "sectorId": "83"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "CVG",
+     "facilityName": "Cincinnati ATCT/TRACON",
+     "positionId": "01GPWFWCZJMA886E29D0KHE30C",
+     "positionName": "Wildcat Departure Radar",
+     "positionShortName": "CVG WDR",
+     "positionType": "Tracon",
+     "radioName": "Cincinnati  Approach",
+     "defaultCallsign": "CVG_W_APP",
+     "frequency": 126650000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "W",
+      "areaId": "01GPWFGYMDHR17BJYE0N56FB0E",
+      "assumedTcps": [
+       "1W",
+       "1B",
+       "1F",
+       "1L",
+       "1N",
+       "1S",
+       "1V"
+      ]
+     }
+    },
+    {
+     "facilityId": "IND",
+     "facilityName": "Indianapolis ATCT/TRACON",
+     "positionId": "01GRSZBNT0S5WXNZ5DAB7AT59N",
+     "positionName": "Departure Radar East",
+     "positionShortName": "IND DRE",
+     "positionType": "Tracon",
+     "radioName": "Indianapolis Approach",
+     "defaultCallsign": "IND_E_APP",
+     "frequency": 124950000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "E",
+      "areaId": "01GY0F0G4DYHTNVXDAPJ383E87",
+      "assumedTcps": [
+       "1E",
+       "1B",
+       "1D",
+       "1F",
+       "1I",
+       "1S",
+       "1N",
+       "1W"
+      ]
+     }
+    },
+    {
+     "facilityId": "CMH",
+     "facilityName": "Columbus ATCT/TRACON",
+     "positionId": "01GQ3YHT2PBCZZ4R1XJYRZ29D5",
+     "positionName": "North Radar",
+     "positionShortName": "CMH NR",
+     "positionType": "Tracon",
+     "radioName": "Columbus Approach",
+     "defaultCallsign": "CMH_N_APP",
+     "frequency": 125950000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "N",
+      "areaId": "01H5MW49A2KBPNBMT94YADPXK2",
+      "assumedTcps": [
+       "1N",
+       "1F",
+       "1P",
+       "1S",
+       "1L"
+      ]
+     }
+    },
+    {
+     "facilityId": "SDF",
+     "facilityName": "Louisville ATCT/TRACON",
+     "positionId": "01GRSYB41TN9CXF6QM1MBBWB1Y",
+     "positionName": "Departure Radar 1",
+     "positionShortName": "SDF DR1",
+     "positionType": "Tracon",
+     "radioName": "Louisville Approach",
+     "defaultCallsign": "SDF_D_APP",
+     "frequency": 132075000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "D",
+      "areaId": "01GSFT7WPBFT3Z4Z0ZNPVSMY72",
+      "assumedTcps": [
+       "1D",
+       "1A",
+       "1B",
+       "1E",
+       "1I",
+       "1W"
+      ]
+     }
+    },
+    {
+     "facilityId": "LEX",
+     "facilityName": "Lexington ATCT/TRACON",
+     "positionId": "01GRVHT229661VM1FDJVEEZNK1",
+     "positionName": "Radar East",
+     "positionShortName": "LEX RE",
+     "positionType": "Tracon",
+     "radioName": "Lexington Approach",
+     "defaultCallsign": "LEX_E_APP",
+     "frequency": 120150000,
+     "isPrimary": false,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "E",
+      "areaId": "01GXS9HFYB6WEW6F6H5CXWSVZ7",
+      "assumedTcps": [
+       "1E",
+       "1F",
+       "1W"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-09T23:39:38.0682966Z",
+   "vatsimData": {
+    "cid": "1000012",
+    "realName": "Controller 12",
+    "controllerInfo": "",
+    "userRating": "Instructor1",
+    "requestedRating": "Instructor1",
+    "callsign": "IND_83_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 128225000
+   }
+  },
+  {
+   "artccId": "ZMP",
+   "primaryFacilityId": "MSP",
+   "primaryPositionId": "01GF2MNRWWM6XZ37R438FYHQ6N",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "MSP",
+     "facilityName": "Minneapolis ATCT",
+     "positionId": "01GF2MNRWWM6XZ37R438FYHQ6N",
+     "positionName": "Ground Control South",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "Minneapolis Ground",
+     "defaultCallsign": "MSP_S_GND",
+     "frequency": 121900000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 2,
+      "sectorId": "Y",
+      "areaId": "01H24SFN52H7W84NG3PDXT2MZR",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-09T22:53:33.5213027Z",
+   "vatsimData": {
+    "cid": "1000013",
+    "realName": "Controller 13",
+    "controllerInfo": "",
+    "userRating": "Student1",
+    "requestedRating": "Student1",
+    "callsign": "MSP_S_GND",
+    "facilityType": "Ground",
+    "primaryFrequency": 121900000
+   }
+  },
+  {
+   "artccId": "ZTL",
+   "primaryFacilityId": "A80",
+   "primaryPositionId": "01GP6YJ963QFYT39V84QJVDDQX",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "A80",
+     "facilityName": "Atlanta TRACON",
+     "positionId": "01GP6YJ963QFYT39V84QJVDDQX",
+     "positionName": "Departure Radar N",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Atlanta Departure",
+     "defaultCallsign": "ATL_APP",
+     "frequency": 133475000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "N",
+      "areaId": "01GP6XHQEYP56DYWR8A5X5KCSA",
+      "assumedTcps": [
+       "1N",
+       "1H",
+       "1D",
+       "1L",
+       "1Y",
+       "1P",
+       "1E",
+       "3E",
+       "1F",
+       "1X",
+       "1G",
+       "1Q",
+       "1S",
+       "1I"
+      ]
+     }
+    },
+    {
+     "facilityId": "A80",
+     "facilityName": "Atlanta TRACON",
+     "positionId": "01GP9NEJ2PM0MTTMTJMNJK3MM5",
+     "positionName": "Macon Low M",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Atlanta Approach",
+     "defaultCallsign": "MCN_APP",
+     "frequency": 124200000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "M",
+      "areaId": "01GP9N83R6CF7X0ECER4YAJXVT",
+      "assumedTcps": [
+       "1M",
+       "1W",
+       "1Z",
+       "1R"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T01:45:48.6472677Z",
+   "vatsimData": {
+    "cid": "1000014",
+    "realName": "Controller 14",
+    "controllerInfo": "",
+    "userRating": "Controller1",
+    "requestedRating": "Controller1",
+    "callsign": "ATL_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 133475000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "SBA",
+   "primaryPositionId": "01G90MN6R8MGE3BEE4S951JPSJ",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SBA",
+     "facilityName": "Santa Barbara",
+     "positionId": "01G90MN6R8MGE3BEE4S951JPSJ",
+     "positionName": "Harbor",
+     "positionShortName": "HR",
+     "positionType": "Tracon",
+     "radioName": "Santa Barbara Approach",
+     "defaultCallsign": "SBA_H_APP",
+     "frequency": 125400000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "H",
+      "areaId": "01G90MFTN2XEVMX5EHZAD0Y6A2",
+      "assumedTcps": [
+       "1H",
+       "1E",
+       "1R",
+       "1I"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:25:25.7960214Z",
+   "vatsimData": {
+    "cid": "1000015",
+    "realName": "Controller 15",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "SBA_H_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 125400000
+   }
+  },
+  {
+   "artccId": "ZID",
+   "primaryFacilityId": "IND",
+   "primaryPositionId": "01GRSYYA86Y5QJPD3NVTEAH43H",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "IND",
+     "facilityName": "Indianapolis ATCT/TRACON",
+     "positionId": "01GRSYYA86Y5QJPD3NVTEAH43H",
+     "positionName": "Clearance Delivery",
+     "positionShortName": "IND CD",
+     "positionType": "Tracon",
+     "radioName": "Indianapolis Clearance",
+     "defaultCallsign": "IND_DEL",
+     "frequency": 128750000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "T",
+      "areaId": "01GZM744RT0FV47ARJ4JCMC91J",
+      "assumedTcps": [
+       "1T"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-09T23:33:58.3896124Z",
+   "vatsimData": {
+    "cid": "1000016",
+    "realName": "Controller 16",
+    "controllerInfo": "",
+    "userRating": "Student2",
+    "requestedRating": "Student2",
+    "callsign": "IND_DEL",
+    "facilityType": "ClearanceDelivery",
+    "primaryFrequency": 128750000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "L30",
+   "primaryPositionId": "01G90ZME1W692E11A8CWZPK1DM",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "L30",
+     "facilityName": "Las Vegas TRACON",
+     "positionId": "01G90ZME1W692E11A8CWZPK1DM",
+     "positionName": "Final",
+     "positionShortName": "FNL",
+     "positionType": "Tracon",
+     "radioName": "Las Vegas Approach",
+     "defaultCallsign": "LAS_F_APP",
+     "frequency": 135000000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "F",
+      "areaId": "01G90K96HBR726AQPYFA9HNXVF",
+      "assumedTcps": [
+       "1F",
+       "1B",
+       "1D",
+       "1M",
+       "1K",
+       "1Y",
+       "1G",
+       "1I",
+       "1L",
+       "1T"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:37:13.8828786Z",
+   "vatsimData": {
+    "cid": "1000017",
+    "realName": "Controller 17",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "LAS_F_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 135000000
+   }
+  },
+  {
+   "artccId": "ZFW",
+   "primaryFacilityId": "DFW",
+   "primaryPositionId": "01GKZWZC1TNMDMPXN3XBY1N4BK",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "DFW",
+     "facilityName": "DFW ATCT",
+     "positionId": "01GKZWZC1TNMDMPXN3XBY1N4BK",
+     "positionName": "Local East 1",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "DFW Tower",
+     "defaultCallsign": "DFW_E_TWR",
+     "frequency": 126550000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "1",
+      "areaId": "01H9YJPMYFF1BAF69SK79JT55Y",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T01:34:43.866425Z",
+   "vatsimData": {
+    "cid": "1000018",
+    "realName": "Controller 18",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "DFW_E_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 126550000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "SBA",
+   "primaryPositionId": "01G90MKTD7TTCT9NZ3S285FFDD",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SBA",
+     "facilityName": "Santa Barbara",
+     "positionId": "01G90MKTD7TTCT9NZ3S285FFDD",
+     "positionName": "Local Control",
+     "positionShortName": "LC",
+     "positionType": "Tracon",
+     "radioName": "Santa Barbara Tower",
+     "defaultCallsign": "SBA_TWR",
+     "frequency": 119700000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "S",
+      "areaId": "01G90MFTN2XEVMX5EHZAD0Y6A2",
+      "assumedTcps": [
+       "1S",
+       "1A"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:25:12.3362041Z",
+   "vatsimData": {
+    "cid": "1000019",
+    "realName": "Controller 19",
+    "controllerInfo": "",
+    "userRating": "Student2",
+    "requestedRating": "Student2",
+    "callsign": "SBA_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 119700000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "SAN",
+   "primaryPositionId": "01G8Z391S13QG3767EMHP9SWEA",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SAN",
+     "facilityName": "San Diego International",
+     "positionId": "01G8Z391S13QG3767EMHP9SWEA",
+     "positionName": "Local Control",
+     "positionShortName": "LC",
+     "positionType": "Atct",
+     "radioName": "Lindbergh Tower",
+     "defaultCallsign": "SAN_TWR",
+     "frequency": 118300000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 5,
+      "sectorId": "S",
+      "areaId": "01H1JVKVG1P6HSF9REB08C62YQ",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T02:00:55.3001503Z",
+   "vatsimData": {
+    "cid": "1000020",
+    "realName": "Controller 20",
+    "controllerInfo": "",
+    "userRating": "Student2",
+    "requestedRating": "Student2",
+    "callsign": "SAN_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 118300000
+   }
+  },
+  {
+   "artccId": "ZID",
+   "primaryFacilityId": "IND",
+   "primaryPositionId": "01GRSZBNT0S5WXNZ5DAB7AT59N",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "IND",
+     "facilityName": "Indianapolis ATCT/TRACON",
+     "positionId": "01GRSZBNT0S5WXNZ5DAB7AT59N",
+     "positionName": "Departure Radar East",
+     "positionShortName": "IND DRE",
+     "positionType": "Tracon",
+     "radioName": "Indianapolis Approach",
+     "defaultCallsign": "IND_E_APP",
+     "frequency": 124950000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "E",
+      "areaId": "01GY0F0G4DYHTNVXDAPJ383E87",
+      "assumedTcps": [
+       "1E",
+       "1B",
+       "1D",
+       "1F",
+       "1I",
+       "1S",
+       "1N",
+       "1W"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T02:09:36.6865593Z",
+   "vatsimData": {
+    "cid": "1000021",
+    "realName": "Controller 21",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "IND_E1_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 124950000
+   }
+  },
+  {
+   "artccId": "ZSE",
+   "primaryFacilityId": "SEA",
+   "primaryPositionId": "01GFXXFTPFK1YEZA2QGFYWYKFE",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SEA",
+     "facilityName": "Seattle ATCT",
+     "positionId": "01GFXXFTPFK1YEZA2QGFYWYKFE",
+     "positionName": "Local East",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "Seattle Tower",
+     "defaultCallsign": "SEA_E_TWR",
+     "frequency": 119900000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "T",
+      "areaId": "01GE87N90A4720Y3N5MGYYBPN3",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:21:17.5639895Z",
+   "vatsimData": {
+    "cid": "1000022",
+    "realName": "Controller 22",
+    "controllerInfo": "",
+    "userRating": "Student2",
+    "requestedRating": "Student2",
+    "callsign": "SEA_E_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 119900000
+   }
+  },
+  {
+   "artccId": "ZAB",
+   "primaryFacilityId": "ZAB",
+   "primaryPositionId": "01G8YV9QMN7ERS6H6F1D976N48",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "ZAB",
+     "facilityName": "Albuquerque ARTCC",
+     "positionId": "01G8YV9QMN7ERS6H6F1D976N48",
+     "positionName": "N Sandia Low 16",
+     "positionShortName": null,
+     "positionType": "Artcc",
+     "radioName": "Albuquerque Center",
+     "defaultCallsign": "ABQ_16_CTR",
+     "frequency": 132800000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": {
+      "sectorId": "16"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "P50",
+     "facilityName": "Phoenix TRACON",
+     "positionId": "01G9406857F3VWVS1FR0S58J34",
+     "positionName": "APACHE",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Phoenix Approach",
+     "defaultCallsign": "PHX_A_APP",
+     "frequency": 128650000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "A",
+      "areaId": "01G93ZWX7X553P155VNG55XP02",
+      "assumedTcps": [
+       "1A",
+       "1F",
+       "1K",
+       "1J",
+       "1R",
+       "1N",
+       "1B",
+       "1S",
+       "1P",
+       "1W",
+       "1Q",
+       "1V"
+      ]
+     }
+    },
+    {
+     "facilityId": "ABQ",
+     "facilityName": "Albuquerque ATCT/TRACON",
+     "positionId": "01G93K24Z6G2NTGG1481TMWRFC",
+     "positionName": "Approach - North",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Albuquerque Approach",
+     "defaultCallsign": "ABQ_N_APP",
+     "frequency": 127400000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "N",
+      "areaId": "01G93M2W8HZYE4T6SE13C6AVXG",
+      "assumedTcps": [
+       "1N",
+       "1S",
+       "1F"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:15:50.0172343Z",
+   "vatsimData": {
+    "cid": "1000023",
+    "realName": "Controller 23",
+    "controllerInfo": "",
+    "userRating": "Controller1",
+    "requestedRating": "Controller1",
+    "callsign": "ABQ_161_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 132800000
+   }
+  },
+  {
+   "artccId": "ZLA",
+   "primaryFacilityId": "SBA",
+   "primaryPositionId": "01G90MK52V6FE7HF2Y9Y69CA0X",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SBA",
+     "facilityName": "Santa Barbara",
+     "positionId": "01G90MK52V6FE7HF2Y9Y69CA0X",
+     "positionName": "Ground Control",
+     "positionShortName": "GC",
+     "positionType": "Tracon",
+     "radioName": "Santa Barbara Ground",
+     "defaultCallsign": "SBA_GND",
+     "frequency": 121700000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "Y",
+      "areaId": "01G90MFTN2XEVMX5EHZAD0Y6A2",
+      "assumedTcps": [
+       "1Y"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:10:35.6125679Z",
+   "vatsimData": {
+    "cid": "1000024",
+    "realName": "Controller 24",
+    "controllerInfo": "",
+    "userRating": "Student1",
+    "requestedRating": "Student1",
+    "callsign": "SBA_GND",
+    "facilityType": "Ground",
+    "primaryFrequency": 121700000
+   }
+  },
+  {
+   "artccId": "ZID",
+   "primaryFacilityId": "IND",
+   "primaryPositionId": "01GRSYZPTF16VKS2NB995ZD58T",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "IND",
+     "facilityName": "Indianapolis ATCT/TRACON",
+     "positionId": "01GRSYZPTF16VKS2NB995ZD58T",
+     "positionName": "Ground Control",
+     "positionShortName": "IND GC",
+     "positionType": "Tracon",
+     "radioName": "Indianapolis Ground",
+     "defaultCallsign": "IND_GND",
+     "frequency": 121900000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "T",
+      "areaId": "01GZM744RT0FV47ARJ4JCMC91J",
+      "assumedTcps": [
+       "1T"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T02:07:24.5859773Z",
+   "vatsimData": {
+    "cid": "1000025",
+    "realName": "Controller 25",
+    "controllerInfo": "",
+    "userRating": "Student1",
+    "requestedRating": "Student1",
+    "callsign": "IND_1_GND",
+    "facilityType": "Ground",
+    "primaryFrequency": 121900000
+   }
+  },
+  {
+   "artccId": "ZFW",
+   "primaryFacilityId": "DFW",
+   "primaryPositionId": "01GKZX0XNQGKF8RENATCNW9HES",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "DFW",
+     "facilityName": "DFW ATCT",
+     "positionId": "01GKZX0XNQGKF8RENATCNW9HES",
+     "positionName": "Ground East 1",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "DFW Ground",
+     "defaultCallsign": "DFW_E_GND",
+     "frequency": 121650000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "1",
+      "areaId": "01H9YJPMYFF1BAF69SK79JT55Y",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T02:09:33.639479Z",
+   "vatsimData": {
+    "cid": "1000026",
+    "realName": "Controller 26",
+    "controllerInfo": "",
+    "userRating": "Student1",
+    "requestedRating": "Student1",
+    "callsign": "DFW_E_GND",
+    "facilityType": "Ground",
+    "primaryFrequency": 121650000
+   }
+  },
+  {
+   "artccId": "ZFW",
+   "primaryFacilityId": "ZFW",
+   "primaryPositionId": "01GKZP5GWRH9QYMH0VN4CH5Y95",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "ZFW",
+     "facilityName": "Fort Worth ARTCC",
+     "positionId": "01GKZP5GWRH9QYMH0VN4CH5Y95",
+     "positionName": "CHO-UH 51",
+     "positionShortName": null,
+     "positionType": "Artcc",
+     "radioName": "Fort Worth Center",
+     "defaultCallsign": "FTW_51_CTR",
+     "frequency": 135175000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": {
+      "sectorId": "51"
+     },
+     "starsData": null
+    },
+    {
+     "facilityId": "OKC",
+     "facilityName": "Oklahoma City ATCT/TRACON",
+     "positionId": "01G9RM1D7MRGAG2P7HHH17WV47",
+     "positionName": "Northwest Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Oke City Approach",
+     "defaultCallsign": "OKC_W_APP",
+     "frequency": 124600000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "W",
+      "areaId": "01G9RKVQJK9VMVH1XSBG16WV1W",
+      "assumedTcps": [
+       "1W",
+       "1E",
+       "1D",
+       "1F",
+       "1S"
+      ]
+     }
+    },
+    {
+     "facilityId": "MAF",
+     "facilityName": "Midland ATCT/TRACON",
+     "positionId": "01H2017AFCSH5QVQPWMYFDB163",
+     "positionName": "North Radar",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Midland Approach",
+     "defaultCallsign": "MAF_N_APP",
+     "frequency": 124600000,
+     "isPrimary": false,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "N",
+      "areaId": "01H200KYA8J6HZRTRSE6DZ2SB5",
+      "assumedTcps": [
+       "1N"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:31:32.194968Z",
+   "vatsimData": {
+    "cid": "1000027",
+    "realName": "Controller 27",
+    "controllerInfo": "",
+    "userRating": "Controller1",
+    "requestedRating": "Controller1",
+    "callsign": "FTW_51_CTR",
+    "facilityType": "Center",
+    "primaryFrequency": 135175000
+   }
+  },
+  {
+   "artccId": "ZNY",
+   "primaryFacilityId": "ISP",
+   "primaryPositionId": "01G913YX9Y9AJPWNFVKCE4DVE8",
+   "role": "Observer",
+   "positions": [
+    {
+     "facilityId": "ISP",
+     "facilityName": "Islip ATCT",
+     "positionId": "01G913YX9Y9AJPWNFVKCE4DVE8",
+     "positionName": "Clearance Delivery ",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "Long Island Clearance Delivery",
+     "defaultCallsign": "ISP_DEL",
+     "frequency": 121850000,
+     "isPrimary": true,
+     "isActive": false,
+     "eramData": null,
+     "starsData": {
+      "subset": 3,
+      "sectorId": "3",
+      "areaId": "01H9V9N0QZT6M7GB50SDXGKV0K",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": false,
+   "isObserver": true,
+   "loginTime": "2026-12-10T01:34:50.060076Z",
+   "vatsimData": {
+    "cid": "1000028",
+    "realName": "Controller 28",
+    "controllerInfo": "",
+    "userRating": "Observer",
+    "requestedRating": "Observer",
+    "callsign": "1000028_OBS",
+    "facilityType": "ClearanceDelivery",
+    "primaryFrequency": 199998000
+   }
+  },
+  {
+   "artccId": "ZOA",
+   "primaryFacilityId": "SFO",
+   "primaryPositionId": "01GEAKXT8XMTHGDP3VQJ4C8KS6",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "SFO",
+     "facilityName": "San Francisco Intl ATCT",
+     "positionId": "01GEAKXT8XMTHGDP3VQJ4C8KS6",
+     "positionName": "LC SFOW",
+     "positionShortName": null,
+     "positionType": "Atct",
+     "radioName": "San Francisco Tower",
+     "defaultCallsign": "SFO_TWR",
+     "frequency": 120500000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 2,
+      "sectorId": "V",
+      "areaId": "01GEDYMRNP5XBVZSHEBZG4G5MJ",
+      "assumedTcps": []
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T01:34:37.2305813Z",
+   "vatsimData": {
+    "cid": "1000029",
+    "realName": "Controller 29",
+    "controllerInfo": "",
+    "userRating": "Student2",
+    "requestedRating": "Student2",
+    "callsign": "SFO_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 120500000
+   }
+  },
+  {
+   "artccId": "ZDC",
+   "primaryFacilityId": "PCT",
+   "primaryPositionId": "01HEDGY1GV33YN9PPY15Q91SP2",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "PCT",
+     "facilityName": "Potomac Consolidated TRACON",
+     "positionId": "01HEDGY1GV33YN9PPY15Q91SP2",
+     "positionName": "OJAAY [Comb]",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Potomac Approach",
+     "defaultCallsign": "PCT_APP",
+     "frequency": 119850000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "J",
+      "areaId": "01GNABBJNMHSF9QZSE08W7M22E",
+      "assumedTcps": [
+       "1J",
+       "1D",
+       "1A",
+       "1E",
+       "2W",
+       "1K",
+       "1Y",
+       "1F",
+       "1L",
+       "1R",
+       "1V",
+       "3M",
+       "1S",
+       "1G",
+       "1P",
+       "1N",
+       "1W",
+       "1B",
+       "1H",
+       "1Z",
+       "2L",
+       "2E",
+       "2F",
+       "2P",
+       "2M",
+       "2X",
+       "3A",
+       "3R",
+       "3T",
+       "3B",
+       "3N",
+       "3O",
+       "3G",
+       "3V",
+       "3X",
+       "3S",
+       "3U",
+       "3Z"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T01:26:34.6855671Z",
+   "vatsimData": {
+    "cid": "1000030",
+    "realName": "Controller 30",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "PCT_APP",
+    "facilityType": "ApproachDeparture",
+    "primaryFrequency": 119850000
+   }
+  },
+  {
+   "artccId": "ZTL",
+   "primaryFacilityId": "CLT",
+   "primaryPositionId": "01GWG91R2KCMZW38TE74JRM90C",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "CLT",
+     "facilityName": "Charlotte ATCT/TRACON",
+     "positionId": "01GWG91R2KCMZW38TE74JRM90C",
+     "positionName": "Ground Control East",
+     "positionShortName": null,
+     "positionType": "Tracon",
+     "radioName": "Charlotte Ground",
+     "defaultCallsign": "CLT_GND",
+     "frequency": 121900000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 2,
+      "sectorId": "E",
+      "areaId": "01GWG966SAZS3NT8JKQAFNQH31",
+      "assumedTcps": [
+       "2E"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-10T00:12:22.2476695Z",
+   "vatsimData": {
+    "cid": "1000031",
+    "realName": "Controller 31",
+    "controllerInfo": "",
+    "userRating": "Student1",
+    "requestedRating": "Student1",
+    "callsign": "CLT_GND",
+    "facilityType": "Ground",
+    "primaryFrequency": 121900000
+   }
+  },
+  {
+   "artccId": "ZID",
+   "primaryFacilityId": "IND",
+   "primaryPositionId": "01GZCRX8N4JV2AD8DH22X6BJ1Z",
+   "role": "Controller",
+   "positions": [
+    {
+     "facilityId": "IND",
+     "facilityName": "Indianapolis ATCT/TRACON",
+     "positionId": "01GZCRX8N4JV2AD8DH22X6BJ1Z",
+     "positionName": "Local Control East",
+     "positionShortName": "IND LCE",
+     "positionType": "Tracon",
+     "radioName": "Indianapolis Tower",
+     "defaultCallsign": "IND_E_TWR",
+     "frequency": 120900000,
+     "isPrimary": true,
+     "isActive": true,
+     "eramData": null,
+     "starsData": {
+      "subset": 1,
+      "sectorId": "Y",
+      "areaId": "01GZM744RT0FV47ARJ4JCMC91J",
+      "assumedTcps": [
+       "1Y",
+       "1X"
+      ]
+     }
+    }
+   ],
+   "isActive": true,
+   "isObserver": false,
+   "loginTime": "2026-12-09T23:52:39.7572471Z",
+   "vatsimData": {
+    "cid": "1000032",
+    "realName": "Controller 32",
+    "controllerInfo": "",
+    "userRating": "Student3",
+    "requestedRating": "Student3",
+    "callsign": "IND_E1_TWR",
+    "facilityType": "Tower",
+    "primaryFrequency": 120900000
+   }
+  }
+ ]
+}

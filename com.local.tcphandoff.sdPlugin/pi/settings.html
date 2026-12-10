@@ -3,42 +3,87 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", sans-serif; margin: 0; padding: 8px 12px; }
+  body { background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", sans-serif; margin: 0; padding: 8px 12px 16px; }
+  h3 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8fb6ff; margin: 16px 0 4px; font-weight: 600; }
   label { display: block; margin: 10px 0 4px; color: #bbb; }
-  textarea, input[type=number] { width: 100%; box-sizing: border-box; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 3px; padding: 6px; font: 13px Consolas, monospace; }
-  textarea { height: 150px; resize: vertical; }
-  .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  textarea, input[type=number], input[type=text], select { width: 100%; box-sizing: border-box; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 3px; padding: 6px; font: 13px Consolas, monospace; }
+  select { font: 12px "Segoe UI", sans-serif; }
+  textarea { height: 96px; resize: vertical; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .row input[type=checkbox] { margin: 0; }
-  .hint { color: #8d8d8d; font-size: 11px; line-height: 1.45; margin-top: 6px; }
+  .row label { margin: 0; }
+  .hint { color: #8d8d8d; font-size: 11px; line-height: 1.45; margin-top: 5px; }
   code { color: #9cc4ff; }
+  #status { background: #232323; border: 1px solid #444; border-radius: 4px; padding: 8px; margin-top: 4px; }
+  #statusLine { font-weight: 600; color: #fff; }
+  #detail { white-space: pre-wrap; font: 11px Consolas, monospace; color: #b8b8b8; margin-top: 6px; max-height: 160px; overflow: auto; }
+  .auto-only { }
+  body.manual .auto-only { opacity: .45; }
 </style>
 </head>
 <body>
-  <label for="tcps">Handoff TCPs (one per line, in dial order)</label>
+  <h3>Status</h3>
+  <div id="status"><div id="statusLine">…</div><div id="detail"></div></div>
+
+  <h3>Mode</h3>
+  <select id="mode">
+    <option value="auto">Auto: TCPs online around my CRC position</option>
+    <option value="manual">Manual: my list below</option>
+  </select>
+  <div class="hint">Auto falls back to the manual list when CRC isn't connected or the live feed is down.</div>
+
+  <h3 class="auto-only">Auto options</h3>
+  <div class="auto-only">
+    <div class="row"><input type="checkbox" id="includeTowers"><label for="includeTowers">On TRACON: include tower TCPs</label></div>
+    <label for="towerScope">Which towers</label>
+    <select id="towerScope">
+      <option value="area">Airports in my area</option>
+      <option value="facility">Every tower in my TRACON</option>
+    </select>
+    <div class="row"><input type="checkbox" id="includeCenter"><label for="includeCenter">Include Center sectors</label></div>
+    <label for="centerPrefix">Center TCP prefix</label>
+    <input type="text" id="centerPrefix" maxlength="3" spellcheck="false">
+    <div class="hint">Typed before the sector number, e.g. <code>C</code> + 25 = <code>C25</code>.</div>
+    <label for="pinned">Pinned TCPs (always on the dial in Auto)</label>
+    <textarea id="pinned" spellcheck="false" style="height:60px"></textarea>
+    <label for="testCallsign">Test as position (callsign)</label>
+    <input type="text" id="testCallsign" placeholder="e.g. SAN_TWR — leave empty for real CRC" spellcheck="false">
+    <div class="hint">Pretends you're on that position so you can test without connecting. Clear it when you're done.</div>
+  </div>
+
+  <h3>Manual list</h3>
   <textarea id="tcps" spellcheck="false"></textarea>
   <div class="hint">
-    <code>6G</code> types 6G. <code>Getty=6G</code> shows "Getty" but types 6G.<br>
-    Keys: <code>{ENTER}</code> <code>{SPACE}</code> <code>{TAB}</code> <code>{ESC}</code> <code>{F1}</code>–<code>{F12}</code>. <code>*</code> types Shift+8.<br>
-    Shared by every TCP Selector dial and HO key.
+    One per line, in dial order. <code>6G</code> types 6G. <code>Getty=6G</code> shows "Getty" but types 6G.<br>
+    Keys: <code>{ENTER}</code> <code>{SPACE}</code> <code>{TAB}</code> <code>{ESC}</code> <code>{F1}</code>–<code>{F12}</code>. <code>*</code> types Shift+8.
   </div>
-  <div class="row"><input type="checkbox" id="resetAfter"><label for="resetAfter" style="margin:0">Go back to the first TCP after each handoff</label></div>
+
+  <h3>Typing</h3>
+  <div class="row"><input type="checkbox" id="resetAfter"><label for="resetAfter">Go back to the first TCP after each handoff</label></div>
   <label for="delay">Delay between keystrokes (ms)</label>
   <input type="number" id="delay" min="0" max="200" step="5">
 
 <script>
   let ws, uuid, timer;
   const $ = (id) => document.getElementById(id);
+  const TEXT = ["tcps", "pinned", "centerPrefix", "testCallsign", "delay"];
+  const CHECK = ["resetAfter", "includeTowers", "includeCenter"];
+  const SELECT = ["mode", "towerScope"];
+  const DEF = { mode: "auto", tcps: "C25\n6G\n5W", pinned: "", includeTowers: true, towerScope: "area", includeCenter: true, centerPrefix: "C", testCallsign: "", resetAfter: false, delay: 10 };
 
   function push() {
+    document.body.classList.toggle("manual", $("mode").value === "manual");
     clearTimeout(timer);
     timer = setTimeout(() => {
-      ws.send(JSON.stringify({
-        event: "sendToPlugin",
-        action: window.actionUUID,
-        context: uuid,
-        payload: { tcps: $("tcps").value, resetAfter: $("resetAfter").checked, delay: Math.max(0, parseInt($("delay").value || "10", 10)) }
-      }));
-    }, 400);
+      const payload = {};
+      for (const id of TEXT) payload[id] = $(id).value;
+      for (const id of CHECK) payload[id] = $(id).checked;
+      for (const id of SELECT) payload[id] = $(id).value;
+      payload.delay = Math.max(0, parseInt(payload.delay || "10", 10));
+      payload.centerPrefix = payload.centerPrefix.trim().toUpperCase() || "C";
+      payload.testCallsign = payload.testCallsign.trim().toUpperCase();
+      ws.send(JSON.stringify({ event: "sendToPlugin", action: window.actionUUID, context: uuid, payload }));
+    }, 500);
   }
 
   window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, info, actionInfo) {
@@ -48,20 +93,25 @@
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: registerEvent, uuid }));
       ws.send(JSON.stringify({ event: "getGlobalSettings", context: uuid }));
+      ws.send(JSON.stringify({ event: "sendToPlugin", action: window.actionUUID, context: uuid, payload: { request: "status" } }));
     };
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
       if (m.event === "didReceiveGlobalSettings") {
-        const s = m.payload.settings || {};
-        if (document.activeElement !== $("tcps")) $("tcps").value = s.tcps ?? "C25\n6G\n5W";
-        $("resetAfter").checked = !!s.resetAfter;
-        $("delay").value = s.delay ?? 10;
+        const s = { ...DEF, ...(m.payload.settings || {}) };
+        for (const id of TEXT) if (document.activeElement !== $(id)) $(id).value = s[id];
+        for (const id of CHECK) $(id).checked = !!s[id];
+        for (const id of SELECT) $(id).value = s[id];
+        document.body.classList.toggle("manual", s.mode === "manual");
+      } else if (m.event === "sendToPropertyInspector" && m.payload) {
+        $("statusLine").textContent = m.payload.status || "";
+        $("detail").textContent = m.payload.detail || "";
       }
     };
   };
 
-  ["tcps", "delay"].forEach((id) => $(id).addEventListener("input", push));
-  $("resetAfter").addEventListener("change", push);
+  TEXT.forEach((id) => $(id).addEventListener("input", push));
+  CHECK.concat(SELECT).forEach((id) => $(id).addEventListener("change", push));
 </script>
 </body>
 </html>

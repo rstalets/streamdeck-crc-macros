@@ -1,0 +1,172 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { Engine } = require("../com.local.tcphandoff.sdPlugin/bin/engine");
+const { positionIdForCallsign } = require("../com.local.tcphandoff.sdPlugin/bin/roster");
+
+const artcc = require("./fixtures/ZLA.json");
+const busy = require("./fixtures/feed-busy.json");
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const SAN_TWR = positionIdForCallsign(artcc, "SAN_TWR");
+const SAN_W_AREA = artcc.facility.childFacilities.find((f) => f.id === "SCT").positions.find((p) => p.callsign === "SAN_W_APP").starsConfiguration.areaId;
+
+function setup({ running = true, state, feed = busy, feedFails = false } = {}) {
+  let t = Date.parse("2026-12-10T03:00:00Z");
+  const env = {
+    running, feed, feedFails, stamp: "a",
+    state: state || { onPosition: true, positionId: SAN_TWR, role: "Controller", environment: "Live", startedAt: null, profileId: "p1" },
+  };
+  const crc = {
+    isCrcRunning: async () => env.running,
+    logStamp: () => env.stamp,
+    readRecentLogs: () => [],
+    parseLogs: () => env.state,
+    readProfile: () => ({ ArtccId: "ZLA" }),
+    lastUsedProfile: () => ({ ArtccId: "ZLA" }),
+    localArtccIds: () => ["ZLA"],
+    loadArtcc: async () => artcc,
+  };
+  const engine = new Engine({
+    crc,
+    now: () => t,
+    fetchFeed: async () => { if (env.feedFails) throw new Error("down"); return env.feed; },
+  });
+  const advance = (ms) => { t += ms; };
+  return { engine, env, advance };
+}
+const labels = (e) => e.list.map((x) => x.label);
+
+test("auto: builds the list from CRC + feed", async () => {
+  const { engine } = setup();
+  await engine.refresh({ force: true });
+  assert.equal(engine.source, "auto");
+  assert.deepEqual(labels(engine), ["6G", "C25"]);
+  assert.equal(engine.status, "AUTO · SAN_TWR");
+});
+
+test("observer shows OBS and still builds the list", async () => {
+  const { engine, env } = setup();
+  env.state = { ...env.state, role: "Observer" };
+  await engine.refresh({ force: true });
+  assert.equal(engine.status, "OBS · SAN_TWR");
+  assert.deepEqual(labels(engine), ["6G", "C25"]);
+});
+
+test("startup mid-session: first refresh finds the position without any new CRC event", async () => {
+  const { engine } = setup(); // state comes only from re-reading existing logs
+  await engine.refresh();
+  assert.equal(engine.source, "auto");
+});
+
+test("CRC closed / not connected / sweatbox fall back to the manual list", async () => {
+  let s = setup({ running: false });
+  await s.engine.refresh({ force: true });
+  assert.equal(s.engine.status, "MANUAL · CRC closed");
+  assert.deepEqual(labels(s.engine), ["C25", "6G", "5W"]);
+
+  s = setup({ state: { onPosition: false } });
+  await s.engine.refresh({ force: true });
+  assert.equal(s.engine.status, "MANUAL · not connected");
+
+  s = setup();
+  s.env.state = { ...s.env.state, environment: "Sweatbox1" };
+  await s.engine.refresh({ force: true });
+  assert.equal(s.engine.status, "MANUAL · Sweatbox1");
+});
+
+test("selection sticks to the same TCP when the list changes", async () => {
+  const { engine, env, advance } = setup();
+  await engine.refresh({ force: true });
+  engine.rotate(1); // C25
+  assert.equal(engine.current().entry.label, "C25");
+  // 5W opens: list becomes 5W, 6G, C25 — still on C25, and 5W is announced.
+  const feed = clone(busy);
+  const getty = feed.controllers.find((c) => c.vatsimData?.callsign === "SAN_TWR");
+  feed.controllers.push({ ...clone(getty), artccId: "ZLA", primaryPositionId: positionIdForCallsign(artcc, "SAN_W_APP"),
+    vatsimData: { callsign: "SAN_W_APP" },
+    positions: [{ facilityId: "SCT", positionId: positionIdForCallsign(artcc, "SAN_W_APP"), positionName: "West", isPrimary: true, isActive: true,
+      starsData: { subset: 5, sectorId: "W", areaId: SAN_W_AREA, assumedTcps: [] } }] });
+  env.feed = feed;
+  advance(16000);
+  await engine.refresh();
+  assert.deepEqual(labels(engine), ["5W", "6G", "C25"]);
+  assert.equal(engine.current().entry.label, "C25");
+  assert.equal(engine.flashText(), "+5W ONLINE");
+  advance(7000);
+  assert.equal(engine.flashText(), null);
+});
+
+test("selected TCP goes offline: moves to a neighbour and says so", async () => {
+  const { engine, env, advance } = setup();
+  await engine.refresh({ force: true });
+  assert.equal(engine.current().entry.label, "6G");
+  // Getty closes (SCT_1_APP logs off and Center stops covering it): only C25 is left.
+  const feed = clone(busy);
+  feed.controllers = feed.controllers.filter((c) => c.vatsimData?.callsign !== "SCT_1_APP");
+  for (const p of feed.controllers.find((c) => c.vatsimData?.callsign === "LAX_25_CTR").positions) if (p.facilityId === "SCT") p.isActive = false;
+  env.feed = feed;
+  advance(16000);
+  await engine.refresh();
+  assert.deepEqual(labels(engine), ["C25"]);
+  assert.equal(engine.current().entry.label, "C25");
+  assert.equal(engine.flashText(), "6G OFFLINE");
+
+  // Nobody left at all: empty dial, nothing to type.
+  feed.controllers = [];
+  advance(16000);
+  await engine.refresh();
+  assert.equal(engine.current(), null);
+});
+
+test("feed down: keep the last list for a while, then fall back to manual", async () => {
+  const { engine, env, advance } = setup();
+  await engine.refresh({ force: true });
+  env.feedFails = true;
+  advance(40000);
+  await engine.refresh();
+  assert.equal(engine.source, "auto");
+  assert.match(engine.status, /^FEED OFFLINE/);
+  advance(4 * 60000);
+  await engine.refresh();
+  assert.equal(engine.status, "MANUAL · FEED OFFLINE");
+});
+
+test("pinned TCPs are added in auto mode", async () => {
+  const { engine } = setup();
+  engine.setSettings({ pinned: "Tower=5S\nC25" });
+  await engine.refresh({ force: true });
+  assert.deepEqual(labels(engine), ["6G", "C25", "Tower"]);
+});
+
+test("test mode: pretend to be a position with CRC closed", async () => {
+  const { engine } = setup({ running: false });
+  engine.setSettings({ testCallsign: "SAN_W_APP" });
+  await engine.refresh({ force: true });
+  assert.equal(engine.status, "TEST · SAN_W_APP");
+  assert.deepEqual(labels(engine), ["6G", "5S", "C25"]);
+});
+
+test("manual mode ignores CRC entirely", async () => {
+  const { engine } = setup();
+  engine.setSettings({ mode: "manual", tcps: "A\nB" });
+  await engine.refresh({ force: true });
+  assert.equal(engine.status, "MANUAL");
+  assert.deepEqual(labels(engine), ["A", "B"]);
+});
+
+test("moving to another position doesn't flash +ONLINE for the new list", async () => {
+  const { engine, env, advance } = setup();
+  await engine.refresh({ force: true }); // SAN_TWR: 6G, C25
+  env.state = { ...env.state, positionId: positionIdForCallsign(artcc, "SAN_W_APP") };
+  advance(16000);
+  await engine.refresh({ force: true }); // SAN_W_APP: adds 5S
+  assert.deepEqual(labels(engine), ["6G", "5S", "C25"]);
+  assert.equal(engine.flashText(), null);
+});
+
+test("saved selection is restored after a restart", async () => {
+  const { engine } = setup();
+  engine.setSettings({ selected: "C25" });
+  await engine.refresh({ force: true });
+  assert.equal(engine.current().entry.label, "C25");
+});

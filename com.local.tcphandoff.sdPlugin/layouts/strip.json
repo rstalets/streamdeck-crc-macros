@@ -1,0 +1,47 @@
+{
+  "id": "com.local.tcphandoff.layout.v2",
+  "items": [
+    {
+      "key": "title",
+      "type": "text",
+      "rect": [6, 3, 150, 16],
+      "font": { "size": 12, "weight": 600 },
+      "alignment": "left",
+      "text-overflow": "ellipsis",
+      "color": "#7fb2ff"
+    },
+    {
+      "key": "pos",
+      "type": "text",
+      "rect": [158, 3, 36, 16],
+      "font": { "size": 11, "weight": 400 },
+      "alignment": "right",
+      "color": "#8a8a8a"
+    },
+    {
+      "key": "value",
+      "type": "text",
+      "rect": [4, 20, 192, 40],
+      "font": { "size": 34, "weight": 700 },
+      "alignment": "center",
+      "color": "#ffffff"
+    },
+    {
+      "key": "sub",
+      "type": "text",
+      "rect": [4, 62, 192, 17],
+      "font": { "size": 13, "weight": 400 },
+      "alignment": "center",
+      "text-overflow": "ellipsis",
+      "color": "#c8c8c8"
+    },
+    {
+      "key": "hint",
+      "type": "text",
+      "rect": [4, 81, 192, 17],
+      "font": { "size": 12, "weight": 400 },
+      "alignment": "center",
+      "color": "#8a8a8a"
+    }
+  ]
+}
