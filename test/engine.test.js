@@ -325,3 +325,35 @@ test("only the selectors on a closed TCP show as closed, and it's announced once
   assert.equal(engine.current(K1).entry.label, "C25");
   assert.equal(engine.flashText(), "6G OFFLINE");
 });
+
+test("nothing online: picking acknowledges a closed TCP, and the next TCP to open starts fresh", async () => {
+  const { engine, env, advance } = setup();
+  await engine.refresh({ force: true }); // 6G, C25
+  assert.equal(engine.current(K1).entry.label, "6G");
+  assert.equal(engine.current("knob:2").entry.label, "6G");
+  assert.equal(engine.current("key:abc").entry.label, "6G");
+  env.feed = { ...busy, controllers: [] };
+  advance(16000);
+  await engine.refresh();
+  for (const id of [K1, "knob:2", "key:abc"]) assert.equal(engine.current(id).closed, true);
+
+  engine.rotate(K1, 1);          // turn the knob
+  engine.selectFirst("knob:2");  // tap the strip
+  engine.rotate("key:abc", 1);   // hold the button
+  for (const id of [K1, "knob:2", "key:abc"]) assert.equal(engine.current(id), null); // plain "—", no blink
+
+  env.feed = gettyClosed();      // C25 opens: shown like a fresh start, and announced
+  advance(16000);
+  await engine.refresh();
+  for (const id of [K1, "knob:2", "key:abc"]) {
+    assert.equal(engine.current(id).closed, false);
+    assert.equal(engine.current(id).entry.label, "C25");
+  }
+  assert.equal(engine.flashText(), "+C25 ONLINE");
+});
+
+test("nothing online and nothing closed: picking does nothing", () => {
+  const { engine } = setup();
+  assert.equal(engine.rotate(K1, 1), "");
+  assert.equal(engine.current(K1), null);
+});

@@ -100,7 +100,7 @@ function stripState(id) {
     const next = n ? c.list[c.i % n].label : "";
     return {
       status, flash: !!flash, pos: "", value: c.entry.label, closed: true, blink: blinkOn,
-      sub: n ? "CLOSED · turn to pick" : "CLOSED · no TCPs online",
+      sub: n ? "CLOSED · turn to pick" : "CLOSED · turn to clear",
       hint: !n ? "" : prev === next ? `‹ ${next} ›` : `‹ ${prev}      ${next} ›`,
     };
   }
@@ -215,7 +215,8 @@ function handoff(context, id, suffix) {
 
 /** Long press on a button with its own list: step to the next TCP. */
 function cycle(context, id) {
-  if (!engine.list.length) { send({ event: "showAlert", context }); return; }
+  // Nothing online: a long press on a closed TCP clears it (stops the blink); otherwise there's nothing to step to.
+  if (!engine.list.length && !engine.current(id)?.closed) { send({ event: "showAlert", context }); return; }
   engine.rotate(id, 1);
   engine.flash = null;
   persist(id, context);

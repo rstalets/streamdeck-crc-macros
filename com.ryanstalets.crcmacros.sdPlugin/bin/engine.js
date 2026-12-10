@@ -104,11 +104,21 @@ class Engine {
     return { list: this.list, i, entry: this.list[i], closed: false };
   }
 
+  /**
+   * Picking with nothing online: if the selection had closed, the controller has seen it, so
+   * clear it to "nothing selected" (stops the blink). When a TCP opens it starts fresh at the
+   * first TCP, like a startup. Returns the (possibly empty) label.
+   */
+  _acknowledge(p) {
+    if (p.closed) Object.assign(p, { closed: false, entry: null, label: "", index: 0, chosen: true });
+    return p.label;
+  }
+
   /** Move selector `id` by `ticks`, wrapping around. Returns the label now selected. */
   rotate(id, ticks) {
     const p = this._pick(id);
     const n = this.list.length;
-    if (!n) return p.label;
+    if (!n) return this._acknowledge(p);
     // A closed TCP sat between index-1 and index: one step either way lands on its neighbour.
     const from = p.closed && ticks > 0 ? p.index - 1 : p.index;
     p.index = (((from + ticks) % n) + n) % n;
@@ -120,7 +130,7 @@ class Engine {
 
   selectFirst(id) {
     const p = this._pick(id);
-    if (!this.list.length) return p.label;
+    if (!this.list.length) return this._acknowledge(p);
     p.index = 0;
     p.label = this.list[0].label;
     p.closed = false;
