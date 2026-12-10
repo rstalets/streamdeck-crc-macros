@@ -6,7 +6,8 @@ Keystrokes come only from `typer.exe`, which runs once per key press and exits.
 
 ## Working on the project
 
-- **Work on `main` directly** (repo `rstalets/streamdeck-crc-macros`). CI runs on every push.
+- **Work on a feature branch, never on `main`** (repo `rstalets/streamdeck-crc-macros`). Push the branch and open a pull request into `main`; CI builds and tests every PR. Don't push to `main` directly.
+- **Tag releases on `main`**, after the PR is merged.
 - **Don't add status, progress or history to this file or the README.** Put each change's story in its commit message.
 
 ## Docs
