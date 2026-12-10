@@ -7,7 +7,7 @@ Keystrokes come only from `typer.exe`, which runs once per key press and exits.
 ## Working on the project
 
 - **Work on a feature branch, never on `main`** (repo `rstalets/streamdeck-crc-macros`). Push the branch and open a pull request into `main`; CI builds and tests every PR. Don't push to `main` directly.
-- **Tag releases on `main`**, after the PR is merged.
+- **Never create or push a release tag (`v*`) unless the owner asks for that release.** A pushed tag publishes a GitHub Release. Merging a PR doesn't mean it's time to release.
 - **Don't add status, progress or history to this file or the README.** Put each change's story in its commit message.
 
 ## Docs
