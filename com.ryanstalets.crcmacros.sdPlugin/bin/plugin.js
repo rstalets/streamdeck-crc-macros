@@ -35,6 +35,7 @@ const FIXED_TEXT = new Set([TYPE, TYPE_HERE]);     // keys with their own text s
 const HOPO = new Set([KEY]);                       // HO/PO buttons
 const SUFFIX = { HO: "", PO: "*" };                // typed after the TCP
 const TICK_MS = 5000;
+const BLINK_MS = 500;     // closed-TCP blink: half a second red, half a second navy
 
 const engine = new Engine({ crc, log });
 const presses = new Presses();
@@ -42,6 +43,7 @@ const contexts = new Map(); // context -> { action, settings, coordinates, multi
 const lastSent = new Map(); // context -> last payload JSON (skip duplicate redraws)
 let piContext = null;       // context whose settings panel is open
 let piAction = null;
+let blinkOn = false;        // phase of the closed-TCP blink
 
 let ws;
 const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
@@ -92,6 +94,16 @@ function stripState(id) {
     return { status, flash: !!flash, pos: "", value: "—", sub: engine.source === "auto" ? "no TCPs online" : "add TCPs in settings", hint: "" };
   }
   const n = c.list.length;
+  if (c.closed) {
+    // Stays on the closed TCP until you pick another; the hint shows where a turn goes.
+    const prev = n ? c.list[(c.i - 1 + n) % n].label : "";
+    const next = n ? c.list[c.i % n].label : "";
+    return {
+      status, flash: !!flash, pos: "", value: c.entry.label, closed: true, blink: blinkOn,
+      sub: n ? "CLOSED · turn to pick" : "CLOSED · no TCPs online",
+      hint: !n ? "" : prev === next ? `‹ ${next} ›` : `‹ ${prev}      ${next} ›`,
+    };
+  }
   const prev = c.list[(c.i - 1 + n) % n].label;
   const next = c.list[(c.i + 1) % n].label;
   return {
@@ -122,7 +134,8 @@ function render() {
       const kind = buttonKind(c.settings);
       const cur = engine.current(selectorOf(context).id);
       const label = cur ? cur.entry.label + SUFFIX[kind] : "—";
-      sendIfChanged(context, { event: "setImage", context, payload: { image: keyImage(kind, label), target: 0 } });
+      const image = keyImage(kind, label, { closed: !!cur?.closed, blink: blinkOn });
+      sendIfChanged(context, { event: "setImage", context, payload: { image, target: 0 } });
     } else if (FIXED_TEXT.has(c.action)) {
       const s = c.settings || {};
       sendIfChanged(context, { event: "setImage", context, payload: { image: textKeyImage(s.label || s.text || "set text"), target: 0 } });
@@ -135,7 +148,10 @@ function render() {
 function sendToPi() {
   const c = contexts.get(piContext);
   const knobs = {};
-  for (const n of knobsOnDeck()) knobs[n] = engine.current(knobId(n))?.entry.label || "—";
+  for (const n of knobsOnDeck()) {
+    const cur = engine.current(knobId(n));
+    knobs[n] = cur ? cur.entry.label + (cur.closed ? ", closed" : "") : "—";
+  }
   const self = {};
   if (c?.action === DIAL) {
     self.position = (c.coordinates?.column ?? 0) + 1;
@@ -182,7 +198,12 @@ function typeInCrc(context, text, onDone, { focus = true } = {}) {
 /** Type selector `id`'s TCP followed by `suffix`. */
 function handoff(context, id, suffix) {
   const c = engine.current(id);
-  if (!c) { send({ event: "showAlert", context }); return; }
+  // A closed TCP is never typed, and nothing else is typed in its place: pick another first.
+  if (!c || c.closed) {
+    if (c) log(`not typed: ${c.entry.label} has closed`);
+    send({ event: "showAlert", context });
+    return;
+  }
   typeInCrc(context, c.entry.text + suffix, () => {
     if (engine.settings.resetAfter && c.i !== 0) {
       engine.selectFirst(id);
@@ -194,7 +215,7 @@ function handoff(context, id, suffix) {
 
 /** Long press on a button with its own list: step to the next TCP. */
 function cycle(context, id) {
-  if (!engine.current(id)) { send({ event: "showAlert", context }); return; }
+  if (!engine.list.length) { send({ event: "showAlert", context }); return; }
   engine.rotate(id, 1);
   engine.flash = null;
   persist(id, context);
@@ -225,7 +246,8 @@ function onMessage(msg) {
       contexts.delete(context);
       lastSent.delete(context);
       presses.cancel(context);
-      if (HOPO.has(action)) engine.forget(ownId(context)); // restored from its settings if it comes back
+      // The button's selection stays in the engine, so a TCP that closes while it's on another
+      // page still shows as closed when it comes back.
       break;
     case "didReceiveSettings": {
       const c = contexts.get(context);
@@ -342,6 +364,19 @@ setInterval(() => {
   if (++ticks % 6 === 0) lastSent.clear();
   refresh(false);
 }, TICK_MS);
+
+// Blink any key or strip whose selected TCP has closed, until a new one is picked.
+// Only the closed ones change, so sendIfChanged keeps the rest of the deck quiet.
+setInterval(() => {
+  let anyClosed = false;
+  for (const context of contexts.keys()) {
+    const sel = selectorOf(context);
+    if (sel && engine.current(sel.id)?.closed) { anyClosed = true; break; }
+  }
+  if (!anyClosed && !blinkOn) return;
+  blinkOn = anyClosed && !blinkOn;
+  render();
+}, BLINK_MS);
 
 if (typeof WebSocket === "undefined") log("This Node.js has no built-in WebSocket; need Node 22+.");
 else connect();

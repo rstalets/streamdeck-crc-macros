@@ -77,20 +77,31 @@ class Engine {
     for (const [id, label] of Object.entries(this.settings.selections)) this.restore(id, label);
   }
 
+  // A pick is { index, label, closed, entry, chosen }. When its TCP closes it does NOT move to
+  // another TCP: it stays on the closed one (closed: true, entry = the closed TCP) and can't be
+  // typed, so a handoff never goes somewhere the controller didn't choose. It clears when the
+  // controller picks again, or when that TCP comes back. `index` is then where it used to be.
+  // chosen: set by a pick or a restore. Stream Deck can draw a knob (creating its pick) before
+  // the saved selections arrive, so restore() still applies to a pick nobody has chosen yet.
   _pick(id) {
     let p = this.picks.get(id);
     if (!p) {
-      p = { index: 0, label: this.list[0]?.label || "" };
+      p = { index: 0, label: this.list[0]?.label || "", closed: false, entry: null, chosen: false };
       this.picks.set(id, p);
     }
     return p;
   }
 
-  /** Selector `id`'s selection: { list, i, entry }, or null when the list is empty. */
+  /**
+   * Selector `id`'s selection: { list, i, entry, closed }, or null when there's nothing to show.
+   * When closed, entry is the closed TCP and i is the slot it was in (it may equal list.length).
+   */
   current(id) {
+    const p = this._pick(id);
+    if (p.closed) return { list: this.list, i: p.index, entry: p.entry, closed: true };
     if (!this.list.length) return null;
-    const i = Math.min(Math.max(this._pick(id).index, 0), this.list.length - 1);
-    return { list: this.list, i, entry: this.list[i] };
+    const i = Math.min(Math.max(p.index, 0), this.list.length - 1);
+    return { list: this.list, i, entry: this.list[i], closed: false };
   }
 
   /** Move selector `id` by `ticks`, wrapping around. Returns the label now selected. */
@@ -98,61 +109,84 @@ class Engine {
     const p = this._pick(id);
     const n = this.list.length;
     if (!n) return p.label;
-    p.index = (((p.index + ticks) % n) + n) % n;
+    // A closed TCP sat between index-1 and index: one step either way lands on its neighbour.
+    const from = p.closed && ticks > 0 ? p.index - 1 : p.index;
+    p.index = (((from + ticks) % n) + n) % n;
     p.label = this.list[p.index].label;
+    p.closed = false;
+    p.chosen = true;
     return p.label;
   }
 
   selectFirst(id) {
     const p = this._pick(id);
+    if (!this.list.length) return p.label;
     p.index = 0;
-    p.label = this.list[0]?.label || "";
+    p.label = this.list[0].label;
+    p.closed = false;
+    p.chosen = true;
     return p.label;
   }
 
-  /** Select `label` on selector `id`: now if it's in the list, otherwise once it appears. */
+  /**
+   * Bring back a saved selection (after a restart). Does nothing once selector `id` has been
+   * chosen or has closed. A saved TCP that isn't online starts at the first TCP: only a TCP that
+   * closes while it's selected shows as closed. Before the first list arrives, it waits for it.
+   */
   restore(id, label) {
-    if (!label) return;
+    const existing = this.picks.get(id);
+    if (!label || existing?.chosen || existing?.closed) return;
     const p = this._pick(id);
+    p.chosen = true;
     p.label = label;
     const j = this.list.findIndex((e) => e.label === label);
     if (j >= 0) p.index = j;
-  }
-
-  forget(id) {
-    this.picks.delete(id);
+    else if (this.list.length) { p.index = 0; p.label = this.list[0].label; }
   }
 
   flashText() {
     return this.flash && this.flash.until > this.now() ? this.flash.text : null;
   }
 
-  /** Replace the list, keeping every selector on its TCP if it is still there. */
-  _setList(list, { announce }) {
-    const beforeLabels = new Set(this.list.map((e) => e.label));
+  /**
+   * Replace the list, keeping every selector on its TCP if it is still there.
+   * fresh: a new position or mode, where an old selection means nothing, so selectors
+   * whose TCP is missing go quietly to the first TCP instead of showing as closed.
+   */
+  _setList(list, { announce, fresh = false }) {
+    const before = new Map(this.list.map((e) => [e.label, e]));
     const offline = [];
     this.list = list;
     for (const p of this.picks.values()) {
       const j = list.findIndex((e) => e.label === p.label);
-      if (j >= 0) { p.index = j; continue; }
-      p.index = Math.min(p.index, Math.max(list.length - 1, 0));
-      if (announce && list.length && beforeLabels.has(p.label) && !offline.includes(p.label)) offline.push(p.label);
-      if (list.length) p.label = list[p.index].label;
+      if (j >= 0) { p.index = j; p.closed = false; continue; }
+      if (!fresh && p.closed) continue; // still closed; still waiting for a new pick
+      if (!fresh && before.has(p.label)) {
+        p.closed = true;
+        p.entry = before.get(p.label);
+        if (!offline.includes(p.label)) offline.push(p.label);
+        continue;
+      }
+      // Startup, a new position or mode, or a TCP that was never on the list.
+      p.closed = false;
+      p.index = 0;
+      if (list.length) p.label = list[0].label;
     }
     if (offline.length) this.flash = { text: `${offline.join(" ")} OFFLINE`, until: this.now() + FLASH_MS };
     if (announce) {
-      const added = list.filter((e) => !beforeLabels.has(e.label) && e.group !== "pinned").map((e) => e.label);
+      const added = list.filter((e) => !before.has(e.label) && e.group !== "pinned").map((e) => e.label);
       if (added.length) this.flash = { text: `+${added.join(" +")} ONLINE`, until: this.now() + FLASH_MS };
     }
   }
 
-  _manual(status, detail) {
-    const wasAuto = this.source === "auto";
+  // Falling back to the manual list (CRC closed, feed down…) is not `fresh`: you're still on the
+  // same position, so a selected TCP missing from the manual list shows as closed.
+  _manual(status, detail, { fresh = false } = {}) {
+    if (this.source === "auto") this.flash = null;
     this.source = "manual";
     this.status = status;
     this.detail = detail || "";
-    this._setList(parseList(this.settings.tcps, "manual"), { announce: false });
-    if (wasAuto) this.flash = null;
+    this._setList(parseList(this.settings.tcps, "manual"), { announce: false, fresh });
   }
 
   /** Re-derive everything. Cheap when nothing changed; safe to call often. */
@@ -160,7 +194,9 @@ class Engine {
     const now = this.now();
     this.lastRefreshAt = now;
     const s = this.settings;
-    if (s.mode === "manual") return this._manual("MANUAL", "Manual mode: the dial uses your manual list.");
+    const modeChanged = this.lastMode !== undefined && this.lastMode !== s.mode;
+    this.lastMode = s.mode;
+    if (s.mode === "manual") return this._manual("MANUAL", "Manual mode: the dial uses your manual list.", { fresh: modeChanged });
 
     // 1. Where am I?
     let positionId, artccId, role, startedAt = null, testing = false;
@@ -239,6 +275,9 @@ class Engine {
     const tag = feedOffline ? "FEED OFFLINE" : role === "Observer" ? "OBS" : role === "Test" ? "TEST" : "AUTO";
     // Only announce +ONLINE/OFFLINE for changes at the same position, not when you move positions.
     const samePosition = this.source === "auto" && this.lastPositionId === positionId;
+    // A new position (or switching from Manual mode to Auto) starts fresh. Coming back from a
+    // manual fallback at the same position doesn't: a TCP that closed meanwhile shows as closed.
+    const fresh = modeChanged || this.lastPositionId !== positionId;
     this.lastPositionId = positionId;
     this.source = "auto";
     this.status = `${tag} · ${who}`;
@@ -248,7 +287,7 @@ class Engine {
       (me ? "" : testing ? "" : " — not yet in the live feed") +
       `\n${list.length ? list.map((e) => `${e.label}${e.sub ? " " + e.sub : ""}`).join("\n") : "No relevant TCPs online."}`;
     if (!samePosition) this.flash = null;
-    this._setList(list, { announce: samePosition });
+    this._setList(list, { announce: samePosition, fresh });
   }
 }
 

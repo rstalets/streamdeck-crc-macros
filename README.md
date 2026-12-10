@@ -71,7 +71,9 @@ When you're connected in CRC, the dial fills itself with the positions you're li
 
 - **Who appears:** only positions someone is actually working. If 5W is being covered by 6G, you'll see 6G. Once someone opens 5W, it's added.
 - **Who doesn't:** observers and your own position.
-- **Staying on your pick:** the position you've selected stays selected as the list changes, as long as it's still online. When someone logs on or off, the dial's screen briefly shows `+5W ONLINE` or `6G OFFLINE`.
+- **Staying on your pick:** the position you've selected stays selected as the list changes. When someone logs on or off, the dial's screen briefly shows `+5W ONLINE` or `6G OFFLINE`.
+- **When your pick closes:** the dial or button doesn't switch to someone else. It keeps showing the closed TCP, says **CLOSED**, and blinks red. Pressing it types nothing until you pick another TCP (turn the dial, tap its screen, or hold the button). If the position reopens first, it goes back to normal on its own. Buttons that follow that dial blink too.
+- **New position:** when you move to another position, or switch between Auto and Manual, each dial and button starts again at the first TCP in the new list.
 
 It also works when you connect as an observer, which is handy for trying things out.
 
