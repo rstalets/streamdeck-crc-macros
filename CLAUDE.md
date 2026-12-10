@@ -2,7 +2,7 @@
 
 Stream Deck plugin (`com.ryanstalets.crcmacros`) for VATSIM controlling in CRC. Keys focus CRC's STARS window and type commands; a dial picks handoff TCPs, auto-filled from CRC's files plus the vNAS live feed. See README.md for user-facing behaviour.
 
-The owner controls on VATSIM and plays games with anti-cheat. **No AutoHotKey, no keyboard hooks, no long-running background processes.** Keystrokes come only from `typer.exe`, which runs per key press and exits.
+Keystrokes come only from `typer.exe`, which runs once per key press and exits.
 
 ## Working on the project
 
@@ -11,7 +11,7 @@ The owner controls on VATSIM and plays games with anti-cheat. **No AutoHotKey, n
 
 ## Docs
 
-- **README.md is for people installing the plugin.** Keep it in plain language, with install-from-Releases steps and a short developer section at the end. Don't mention AutoHotKey, anti-cheat, or internal history such as old names or IDs.
+- **README.md is for people installing the plugin.** Keep it in plain language, with install-from-Releases steps and a short developer section at the end. Leave out internal history such as old names or IDs.
 - **CLAUDE.md is for working on the code.**
 
 ## Layout
