@@ -57,6 +57,8 @@ Letters, numbers and symbols are typed as you enter them. Special keys go in cur
 
 For example, RUN DOWN is `{SHIFT+F3}`. A space followed by V is `{SPACE}V`. `*T` types an asterisk then T.
 
+You can mix keys and text on one button. `{CTRL+F2}722{ENTER}` presses Ctrl+F2, types 722, then presses Enter, for example to show or hide a map. The modifier is let go before the text is typed.
+
 **Coming from BarRaider SuperMacro?** `{{SHIFT}{F3}}` becomes `{SHIFT+F3}`, `{{SPACE}}{{V}}` becomes `{SPACE}V`, `{{Enter}}` becomes `{ENTER}`, and `{{SHIFT}{8}}{{T}}` becomes `*T`.
 
 ## The TCP Selector dial
