@@ -16,14 +16,14 @@
     {
       "UUID": "com.ryanstalets.crcmacros.dial",
       "Name": "TCP Selector (dial)",
-      "Tooltip": "Rotate to choose a handoff TCP. Press the dial to type it.",
+      "Tooltip": "Rotate to choose a handoff TCP. Press to type it (HO); hold to type it as a point out (PO). Each knob keeps its own selection.",
       "Icon": "imgs/action-dial",
       "Controllers": ["Encoder"],
       "Encoder": {
         "layout": "layouts/strip.json",
         "TriggerDescription": {
           "Rotate": "Choose TCP",
-          "Push": "Type selected TCP",
+          "Push": "HO (hold: PO)",
           "Touch": "Back to first TCP in the list"
         }
       },
@@ -33,21 +33,11 @@
     },
     {
       "UUID": "com.ryanstalets.crcmacros.key",
-      "Name": "HO (type selected TCP)",
-      "Tooltip": "Types the TCP currently selected on the TCP Selector dial.",
+      "Name": "HO/PO Button",
+      "Tooltip": "Types a handoff (e.g. 6G) or point out (e.g. 6G*). Keeps its own TCP (hold to step to the next), or follows a TCP Selector knob.",
       "Icon": "imgs/action-key",
       "Controllers": ["Keypad"],
       "States": [{ "Image": "imgs/key", "ShowTitle": false }],
-      "PropertyInspectorPath": "pi/settings.html",
-      "SupportedInMultiActions": true
-    },
-    {
-      "UUID": "com.ryanstalets.crcmacros.po",
-      "Name": "PO (type selected TCP + *)",
-      "Tooltip": "Types the TCP selected on the TCP Selector dial followed by * (point out), e.g. 5W*.",
-      "Icon": "imgs/action-po",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/po", "ShowTitle": false }],
       "PropertyInspectorPath": "pi/settings.html",
       "SupportedInMultiActions": true
     },

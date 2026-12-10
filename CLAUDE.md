@@ -19,7 +19,8 @@ Keystrokes come only from `typer.exe`, which runs once per key press and exits.
 
 - `com.ryanstalets.crcmacros.sdPlugin/`: the plugin as installed. The folder name must equal the manifest `UUID` + `.sdPlugin`.
   - `bin/plugin.js`: Stream Deck WebSocket wiring and rendering.
-  - `bin/engine.js`: auto/manual list, selection, status.
+  - `bin/engine.js`: auto/manual list, status, and one selection per selector id (`knob:<n>`, or `key:<context>` for an HO/PO button with its own TCP).
+  - `bin/controls.js`: which selector a dial or HO/PO button uses; short vs long press (pure).
   - `bin/crc.js`: CRC logs, profiles, ARTCC data.
   - `bin/roster.js`: ARTCC data + feed → ordered TCP list (pure).
   - `bin/render.js`: SVG key and strip images.

@@ -1,7 +1,8 @@
 // CRC Macros - Stream Deck plugin (com.ryanstalets.crcmacros)
-// Dial: rotate to pick a TCP, press to type it, tap the strip to go back to the first.
-// Key ("HO"): types whatever TCP the dial has selected.
-// Key ("PO"): types the selected TCP followed by "*" (point out).
+// Dial (knob): rotate to pick a TCP; press to type it (HO); hold to type it + "*" (PO);
+//   tap the strip to go back to the first. Every knob keeps its own selection.
+// HO/PO button: types its TCP (+ "*" for PO). It takes the TCP from a knob, or keeps
+//   its own selection, which a long press steps to the next TCP (for decks without dials).
 // In Auto mode the list comes from CRC (where you are) + the vNAS live feed (who's on).
 "use strict";
 const path = require("path");
@@ -10,6 +11,7 @@ const { execFile } = require("child_process");
 const crc = require("./crc");
 const { Engine, FEED_EVERY_MS } = require("./engine");
 const { keyImage, stripImage, textKeyImage } = require("./render");
+const { MAX_KNOBS, knobId, ownId, knobNumber, buttonKind, buttonSource, longPressMs, Presses } = require("./controls");
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const port = arg("-port");
@@ -26,18 +28,17 @@ const log = (m) => {
 };
 
 const DIAL = "com.ryanstalets.crcmacros.dial";
-const KEY = "com.ryanstalets.crcmacros.key";
-const PO = "com.ryanstalets.crcmacros.po";
+const KEY = "com.ryanstalets.crcmacros.key";       // "HO/PO Button"
 const TYPE = "com.ryanstalets.crcmacros.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
 const TYPE_HERE = "com.ryanstalets.crcmacros.typehere"; // "Type in Current Window": same, but no STARS focus
 const FIXED_TEXT = new Set([TYPE, TYPE_HERE]);     // keys with their own text setting
-const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
-const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP
+const HOPO = new Set([KEY]);                       // HO/PO buttons
+const SUFFIX = { HO: "", PO: "*" };                // typed after the TCP
 const TICK_MS = 5000;
 
 const engine = new Engine({ crc, log });
-const contexts = new Map(); // context -> action uuid (visible actions only)
-const keySettings = new Map(); // context -> { text, label } for "Type in STARS" keys
+const presses = new Presses();
+const contexts = new Map(); // context -> { action, settings, coordinates, multi } (visible actions only)
 const lastSent = new Map(); // context -> last payload JSON (skip duplicate redraws)
 let piContext = null;       // context whose settings panel is open
 let piAction = null;
@@ -51,9 +52,40 @@ function saveSoon() {
   saveTimer = setTimeout(() => send({ event: "setGlobalSettings", context: pluginUUID, payload: engine.settings }), 750);
 }
 
-/** What the strip should show right now (pure data; drawn by render.stripImage). */
-function stripState() {
-  const c = engine.current();
+/** Knob numbers of the dials on the deck right now. */
+function knobsOnDeck() {
+  const out = new Set();
+  for (const c of contexts.values()) if (c.action === DIAL) out.add(knobNumber(c.settings, c.coordinates));
+  return [...out].sort((a, b) => a - b);
+}
+
+/** The selector id a dial or HO/PO button uses, plus whether it's a button with its own list. */
+function selectorOf(context) {
+  const c = contexts.get(context);
+  if (!c) return null;
+  if (c.action === DIAL) return { id: knobId(knobNumber(c.settings, c.coordinates)), own: false };
+  if (HOPO.has(c.action)) return buttonSource(context, c.settings);
+  return null;
+}
+
+/** Remember selector `id`'s current pick: knobs in the global settings, own lists on the button. */
+function persist(id, context) {
+  const cur = engine.current(id);
+  if (!cur) return;
+  if (id.startsWith("knob:")) {
+    engine.settings.selections = { ...engine.settings.selections, [id]: cur.entry.label };
+    saveSoon();
+  } else {
+    const c = contexts.get(context);
+    if (!c) return;
+    c.settings = { ...c.settings, selected: cur.entry.label };
+    send({ event: "setSettings", context, payload: c.settings });
+  }
+}
+
+/** What a dial's strip should show right now (pure data; drawn by render.stripImage). */
+function stripState(id) {
+  const c = engine.current(id);
   const flash = engine.flashText();
   const status = flash || engine.status;
   if (!c) {
@@ -79,23 +111,44 @@ function sendIfChanged(context, msg) {
 }
 
 function render() {
-  const c = engine.current();
-  const strip = stripImage(stripState());
-  for (const [context, action] of contexts) {
-    if (action === DIAL) {
+  const strips = new Map(); // selector id -> image (dials sharing a knob number share a picture)
+  for (const [context, c] of contexts) {
+    if (c.action === DIAL) {
+      const { id } = selectorOf(context);
+      if (!strips.has(id)) strips.set(id, stripImage(stripState(id)));
       // The whole strip is one image, so the hardware can never show half an update.
-      sendIfChanged(context, { event: "setFeedback", context, payload: { canvas: strip } });
-    } else if (KEY_HEADERS[action]) {
-      const label = c ? c.entry.label + (SUFFIX[action] || "") : "—";
-      sendIfChanged(context, { event: "setImage", context, payload: { image: keyImage(KEY_HEADERS[action], label), target: 0 } });
-    } else if (FIXED_TEXT.has(action)) {
-      const s = keySettings.get(context) || {};
+      sendIfChanged(context, { event: "setFeedback", context, payload: { canvas: strips.get(id) } });
+    } else if (HOPO.has(c.action)) {
+      const kind = buttonKind(c.settings);
+      const cur = engine.current(selectorOf(context).id);
+      const label = cur ? cur.entry.label + SUFFIX[kind] : "—";
+      sendIfChanged(context, { event: "setImage", context, payload: { image: keyImage(kind, label), target: 0 } });
+    } else if (FIXED_TEXT.has(c.action)) {
+      const s = c.settings || {};
       sendIfChanged(context, { event: "setImage", context, payload: { image: textKeyImage(s.label || s.text || "set text"), target: 0 } });
     }
   }
-  if (piContext && !FIXED_TEXT.has(piAction)) {
-    send({ event: "sendToPropertyInspector", action: piAction, context: piContext, payload: { status: engine.status, detail: engine.detail, source: engine.source } });
+  if (piContext && !FIXED_TEXT.has(piAction)) sendToPi();
+}
+
+/** Status for the open settings panel, plus what each knob and this action are set to. */
+function sendToPi() {
+  const c = contexts.get(piContext);
+  const knobs = {};
+  for (const n of knobsOnDeck()) knobs[n] = engine.current(knobId(n))?.entry.label || "—";
+  const self = {};
+  if (c?.action === DIAL) {
+    self.position = (c.coordinates?.column ?? 0) + 1;
+    self.knob = knobNumber(c.settings, c.coordinates);
+  } else if (c && HOPO.has(c.action)) {
+    const src = selectorOf(piContext);
+    self.kind = buttonKind(c.settings);
+    self.source = src.own ? "own" : `knob ${src.knob}`;
   }
+  send({
+    event: "sendToPropertyInspector", action: piAction, context: piContext,
+    payload: { status: engine.status, detail: engine.detail, source: engine.source, knobs, self, maxKnobs: MAX_KNOBS },
+  });
 }
 
 let refreshing = null;
@@ -126,16 +179,26 @@ function typeInCrc(context, text, onDone, { focus = true } = {}) {
   });
 }
 
-function handoff(context, suffix = "") {
-  const c = engine.current();
+/** Type selector `id`'s TCP followed by `suffix`. */
+function handoff(context, id, suffix) {
+  const c = engine.current(id);
   if (!c) { send({ event: "showAlert", context }); return; }
   typeInCrc(context, c.entry.text + suffix, () => {
     if (engine.settings.resetAfter && c.i !== 0) {
-      engine.selectFirst();
-      saveSoon();
+      engine.selectFirst(id);
+      persist(id, context);
       render();
     }
   });
+}
+
+/** Long press on a button with its own list: step to the next TCP. */
+function cycle(context, id) {
+  if (!engine.current(id)) { send({ event: "showAlert", context }); return; }
+  engine.rotate(id, 1);
+  engine.flash = null;
+  persist(id, context);
+  render();
 }
 
 function onMessage(msg) {
@@ -145,9 +208,10 @@ function onMessage(msg) {
     log(`${event} ${String(action).split(".").pop()} ${context.slice(0, 8)} @${co ? co.column + "," + co.row : "?"}`);
   }
   switch (event) {
-    case "willAppear":
-      contexts.set(context, action);
-      if (FIXED_TEXT.has(action)) keySettings.set(context, payload?.settings || {});
+    case "willAppear": {
+      const settings = payload?.settings || {};
+      contexts.set(context, { action, settings, coordinates: payload?.coordinates, multi: !!payload?.isInMultiAction });
+      if (HOPO.has(action) && settings.selected) engine.restore(ownId(context), settings.selected);
       lastSent.delete(context);
       // Coming back from another profile/page: show what we have, then refresh if stale.
       render();
@@ -156,38 +220,74 @@ function onMessage(msg) {
       for (const ms of [400, 1500]) setTimeout(() => { if (contexts.has(context)) { lastSent.delete(context); render(); } }, ms);
       if (Date.now() - engine.lastRefreshAt > FEED_EVERY_MS) refresh(true);
       break;
+    }
     case "willDisappear":
       contexts.delete(context);
-      keySettings.delete(context);
       lastSent.delete(context);
+      presses.cancel(context);
+      if (HOPO.has(action)) engine.forget(ownId(context)); // restored from its settings if it comes back
       break;
-    case "didReceiveSettings":
-      if (FIXED_TEXT.has(action)) {
-        keySettings.set(context, payload?.settings || {});
+    case "didReceiveSettings": {
+      const c = contexts.get(context);
+      if (c) {
+        c.settings = payload?.settings || {};
         render();
       }
       break;
-    case "dialRotate":
-      engine.rotate(payload.ticks);
+    }
+    case "dialRotate": {
+      const sel = selectorOf(context);
+      if (!sel) break;
+      engine.rotate(sel.id, payload.ticks);
       engine.flash = null;
+      persist(sel.id, context);
       render();
-      saveSoon();
       break;
-    case "dialDown":
-    case "keyDown":
+    }
+    case "dialDown": {
+      const sel = selectorOf(context);
+      if (sel) presses.down(context, longPressMs(engine.settings), () => handoff(context, sel.id, SUFFIX.PO));
+      break;
+    }
+    case "dialUp": {
+      const sel = selectorOf(context);
+      if (sel && presses.up(context) === "short") handoff(context, sel.id, SUFFIX.HO);
+      break;
+    }
+    case "keyDown": {
+      const c = contexts.get(context);
       if (FIXED_TEXT.has(action)) {
-        const text = (keySettings.get(context) || {}).text || "";
+        const text = (c?.settings || {}).text || "";
         if (!text) send({ event: "showAlert", context });
         else typeInCrc(context, text, null, { focus: action === TYPE });
-      } else {
-        handoff(context, SUFFIX[action] || "");
+      } else if (HOPO.has(action)) {
+        // Inside a Multi Action the button may never have had willAppear, so use the press's own settings.
+        const settings = c?.settings || payload?.settings || {};
+        const sel = buttonSource(context, settings);
+        if (!c && settings.selected) engine.restore(sel.id, settings.selected);
+        const suffix = SUFFIX[buttonKind(settings)];
+        // Following a knob, or inside a Multi Action: type straight away.
+        // Own TCP: wait to see whether it's a short press (type) or a long one (next TCP).
+        if (!sel.own || c?.multi || payload?.isInMultiAction) handoff(context, sel.id, suffix);
+        else presses.down(context, longPressMs(engine.settings), () => cycle(context, sel.id));
       }
       break;
-    case "touchTap":
-      engine.selectFirst();
-      render();
-      saveSoon();
+    }
+    case "keyUp": {
+      if (HOPO.has(action) && presses.up(context) === "short") {
+        const settings = contexts.get(context)?.settings || payload?.settings || {};
+        handoff(context, buttonSource(context, settings).id, SUFFIX[buttonKind(settings)]);
+      }
       break;
+    }
+    case "touchTap": {
+      const sel = selectorOf(context);
+      if (!sel) break;
+      engine.selectFirst(sel.id);
+      persist(sel.id, context);
+      render();
+      break;
+    }
     case "didReceiveGlobalSettings":
       engine.setSettings((payload && payload.settings) || {});
       refresh(true);
@@ -201,7 +301,16 @@ function onMessage(msg) {
       if (piContext === context) piContext = null;
       break;
     case "sendToPlugin":
-      if (payload && typeof payload === "object" && !payload.request) {
+      if (payload && typeof payload === "object" && payload.actionSettings) {
+        // This action's own settings (knob number, HO/PO, where its TCP comes from).
+        // The plugin is the only writer, so a save of the button's own selection can't be lost.
+        const c = contexts.get(context);
+        if (c) {
+          c.settings = { ...c.settings, ...payload.actionSettings };
+          send({ event: "setSettings", context, payload: c.settings });
+          render();
+        }
+      } else if (payload && typeof payload === "object" && !payload.request) {
         engine.setSettings({ ...engine.settings, ...payload });
         send({ event: "setGlobalSettings", context: pluginUUID, payload: engine.settings });
         refresh(true);

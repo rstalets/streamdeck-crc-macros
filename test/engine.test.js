@@ -35,6 +35,7 @@ function setup({ running = true, state, feed = busy, feedFails = false } = {}) {
   return { engine, env, advance };
 }
 const labels = (e) => e.list.map((x) => x.label);
+const K1 = "knob:1";
 
 test("auto: builds the list from CRC + feed", async () => {
   const { engine } = setup();
@@ -77,8 +78,8 @@ test("CRC closed / not connected / sweatbox fall back to the manual list", async
 test("selection sticks to the same TCP when the list changes", async () => {
   const { engine, env, advance } = setup();
   await engine.refresh({ force: true });
-  engine.rotate(1); // C25
-  assert.equal(engine.current().entry.label, "C25");
+  engine.rotate(K1, 1); // C25
+  assert.equal(engine.current(K1).entry.label, "C25");
   // 5W opens: list becomes 5W, 6G, C25 — still on C25, and 5W is announced.
   const feed = clone(busy);
   const getty = feed.controllers.find((c) => c.vatsimData?.callsign === "SAN_TWR");
@@ -90,7 +91,7 @@ test("selection sticks to the same TCP when the list changes", async () => {
   advance(16000);
   await engine.refresh();
   assert.deepEqual(labels(engine), ["5W", "6G", "C25"]);
-  assert.equal(engine.current().entry.label, "C25");
+  assert.equal(engine.current(K1).entry.label, "C25");
   assert.equal(engine.flashText(), "+5W ONLINE");
   advance(7000);
   assert.equal(engine.flashText(), null);
@@ -99,7 +100,7 @@ test("selection sticks to the same TCP when the list changes", async () => {
 test("selected TCP goes offline: moves to a neighbour and says so", async () => {
   const { engine, env, advance } = setup();
   await engine.refresh({ force: true });
-  assert.equal(engine.current().entry.label, "6G");
+  assert.equal(engine.current(K1).entry.label, "6G");
   // Getty closes (SCT_1_APP logs off and Center stops covering it): only C25 is left.
   const feed = clone(busy);
   feed.controllers = feed.controllers.filter((c) => c.vatsimData?.callsign !== "SCT_1_APP");
@@ -108,14 +109,14 @@ test("selected TCP goes offline: moves to a neighbour and says so", async () => 
   advance(16000);
   await engine.refresh();
   assert.deepEqual(labels(engine), ["C25"]);
-  assert.equal(engine.current().entry.label, "C25");
+  assert.equal(engine.current(K1).entry.label, "C25");
   assert.equal(engine.flashText(), "6G OFFLINE");
 
   // Nobody left at all: empty dial, nothing to type.
   feed.controllers = [];
   advance(16000);
   await engine.refresh();
-  assert.equal(engine.current(), null);
+  assert.equal(engine.current(K1), null);
 });
 
 test("feed down: keep the last list for a while, then fall back to manual", async () => {
@@ -166,7 +167,49 @@ test("moving to another position doesn't flash +ONLINE for the new list", async 
 
 test("saved selection is restored after a restart", async () => {
   const { engine } = setup();
-  engine.setSettings({ selected: "C25" });
+  engine.setSettings({ selections: { [K1]: "C25" } });
   await engine.refresh({ force: true });
-  assert.equal(engine.current().entry.label, "C25");
+  assert.equal(engine.current(K1).entry.label, "C25");
+});
+
+test("each selector keeps its own selection", async () => {
+  const { engine } = setup({ running: false });
+  engine.setSettings({ testCallsign: "SAN_W_APP" }); // 6G, 5S, C25
+  await engine.refresh({ force: true });
+  const K2 = "knob:2", B = "key:abc";
+  engine.rotate(K1, 1);
+  engine.rotate(K2, 2);
+  assert.equal(engine.current(K1).entry.label, "5S");
+  assert.equal(engine.current(K2).entry.label, "C25");
+  assert.equal(engine.current(B).entry.label, "6G"); // a new selector starts at the first TCP
+  engine.rotate(B, -1);
+  assert.equal(engine.current(B).entry.label, "C25");
+  engine.selectFirst(K2);
+  assert.equal(engine.current(K2).entry.label, "6G");
+  assert.equal(engine.current(K1).entry.label, "5S");
+});
+
+test("a selection restored before its TCP is online is picked up when it appears", async () => {
+  const { engine } = setup();
+  engine.restore("key:abc", "C25");
+  await engine.refresh({ force: true }); // 6G, C25
+  assert.equal(engine.current("key:abc").entry.label, "C25");
+});
+
+test("selectors on a TCP that goes offline move, and it's announced once", async () => {
+  const { engine, env, advance } = setup();
+  await engine.refresh({ force: true }); // 6G, C25
+  engine.rotate("knob:2", 0);                // 6G
+  engine.restore("key:abc", "6G");
+  engine.rotate(K1, 1);                      // C25
+  const feed = clone(busy);
+  feed.controllers = feed.controllers.filter((c) => c.vatsimData?.callsign !== "SCT_1_APP");
+  for (const p of feed.controllers.find((c) => c.vatsimData?.callsign === "LAX_25_CTR").positions) if (p.facilityId === "SCT") p.isActive = false;
+  env.feed = feed;
+  advance(16000);
+  await engine.refresh();
+  assert.equal(engine.current("knob:2").entry.label, "C25");
+  assert.equal(engine.current("key:abc").entry.label, "C25");
+  assert.equal(engine.current(K1).entry.label, "C25");
+  assert.equal(engine.flashText(), "6G OFFLINE");
 });
