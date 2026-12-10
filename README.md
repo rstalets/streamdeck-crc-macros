@@ -95,8 +95,6 @@ Requirements:
 - Stream Deck 6.5 or later. The plugin uses the Node.js 24 runtime that ships with Stream Deck.
 - The .NET Framework 4.x C# compiler that comes with Windows, which `build.ps1` uses.
 
-The plugin ID is `com.local.crcmacros`. Before 3.0.0 it was `com.local.tcphandoff` (from when this was only a handoff dial); `tools/migrate-from-tcphandoff.ps1` moves keys and dials placed with the old ID over to the new one.
-
 ## Tests
 
 ```powershell

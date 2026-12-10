@@ -40,7 +40,7 @@ function parseList(text, group) {
 }
 
 async function defaultFetchFeed() {
-  const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000), headers: { "User-Agent": "tcp-handoff-streamdeck" } });
+  const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000), headers: { "User-Agent": "crc-macros-streamdeck" } });
   if (!res.ok) throw new Error(`feed HTTP ${res.status}`);
   return res.json();
 }
