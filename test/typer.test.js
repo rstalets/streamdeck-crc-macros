@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
-const TYPER = path.join(__dirname, "..", "com.local.tcphandoff.sdPlugin", "bin", "typer.exe");
+const TYPER = path.join(__dirname, "..", "com.local.crcmacros.sdPlugin", "bin", "typer.exe");
 const built = fs.existsSync(TYPER);
 const NAMES = { 10: "SHIFT", 11: "CTRL", 12: "ALT", "0D": "ENTER", 72: "F3", 38: "8" };
 

@@ -2,7 +2,7 @@
 # Double-click the output file to install it into Stream Deck.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$name = 'com.local.tcphandoff.sdPlugin'
+$name = 'com.local.crcmacros.sdPlugin'
 $plug = Join-Path $root $name
 $out  = Join-Path $root 'CRC-Macros.streamDeckPlugin'
 

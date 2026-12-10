@@ -1,4 +1,4 @@
-// CRC Macros - Stream Deck plugin (internal id: com.local.tcphandoff)
+// CRC Macros - Stream Deck plugin (com.local.crcmacros)
 // Dial: rotate to pick a TCP, press to type it, tap the strip to go back to the first.
 // Key ("HO"): types whatever TCP the dial has selected.
 // Key ("PO"): types the selected TCP followed by "*" (point out).
@@ -17,7 +17,7 @@ const pluginUUID = arg("-pluginUUID");
 const registerEvent = arg("-registerEvent");
 
 const TYPER = path.join(__dirname, "typer.exe");
-const LOG = path.join(__dirname, "..", "tcphandoff.log");
+const LOG = path.join(__dirname, "..", "crcmacros.log");
 const log = (m) => {
   try {
     if (fs.existsSync(LOG) && fs.statSync(LOG).size > 512 * 1024) fs.renameSync(LOG, LOG + ".old");
@@ -25,11 +25,11 @@ const log = (m) => {
   } catch {}
 };
 
-const DIAL = "com.local.tcphandoff.dial";
-const KEY = "com.local.tcphandoff.key";
-const PO = "com.local.tcphandoff.po";
-const TYPE = "com.local.tcphandoff.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
-const TYPE_HERE = "com.local.tcphandoff.typehere"; // "Type in Current Window": same, but no STARS focus
+const DIAL = "com.local.crcmacros.dial";
+const KEY = "com.local.crcmacros.key";
+const PO = "com.local.crcmacros.po";
+const TYPE = "com.local.crcmacros.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
+const TYPE_HERE = "com.local.crcmacros.typehere"; // "Type in Current Window": same, but no STARS focus
 const FIXED_TEXT = new Set([TYPE, TYPE_HERE]);     // keys with their own text setting
 const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
 const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP

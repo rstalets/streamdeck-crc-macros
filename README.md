@@ -95,7 +95,7 @@ Requirements:
 - Stream Deck 6.5 or later. The plugin uses the Node.js 24 runtime that ships with Stream Deck.
 - The .NET Framework 4.x C# compiler that comes with Windows, which `build.ps1` uses.
 
-The plugin's internal ID is `com.local.tcphandoff`, left over from when it was only a handoff dial ("TCP Handoff"). It's kept so that keys and dials placed with older versions keep working.
+The plugin ID is `com.local.crcmacros`. Before 3.0.0 it was `com.local.tcphandoff` (from when this was only a handoff dial); `tools/migrate-from-tcphandoff.ps1` moves keys and dials placed with the old ID over to the new one.
 
 ## Tests
 
@@ -118,7 +118,7 @@ The plugin's internal ID is `com.local.tcphandoff`, left over from when it was o
 
 ## Troubleshooting
 
-- **Errors:** the plugin writes them to `tcphandoff.log` in its install folder (`%APPDATA%\Elgato\StreamDeck\Plugins\com.local.tcphandoff.sdPlugin`).
+- **Errors:** the plugin writes them to `crcmacros.log` in its install folder (`%APPDATA%\Elgato\StreamDeck\Plugins\com.local.crcmacros.sdPlugin`).
 - **`NO CRC STARS WINDOW` / `CAN'T FOCUS CRC` on the strip:** the key typed nothing. Open a STARS display in CRC, or change the window title under **Typing**.
 - **The touch strip only shows "TCP Selector (dial)" and a small icon:** Stream Deck is using its default strip layout for that dial. This happened once, after Stream Deck rejected a layout with overlapping elements; it kept the default for that dial slot until it was restarted. Quit Stream Deck from the tray icon and start it again, or drag a fresh **TCP Selector** onto the dial.
 - **The deck shows something different from the Stream Deck app** (stale copies after moving the dial, or a new TCP over an old position name): the Stream Deck + XL hardware didn't reliably redraw a strip made of separate text elements.
