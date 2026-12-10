@@ -1,5 +1,9 @@
 # Builds typer.exe and CRC-Macros.streamDeckPlugin on a GitHub Windows runner and runs the tests.
-# Pushing a tag like v3.0.0 also publishes a GitHub Release with the .streamDeckPlugin attached.
+# Pushing a tag like v0.2.0 also publishes a GitHub Release with the .streamDeckPlugin attached.
+#
+# The version is never committed: build.ps1 writes <tag>.<UTC stamp> into the packaged
+# manifest.json (e.g. v0.2.0 -> 0.2.0.263441201). Tag builds use the tag being built;
+# other builds use the latest v* tag, which is why the checkout fetches tags.
 name: Build
 
 on:
@@ -15,8 +19,12 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags + history, so build.ps1 can find the latest v* tag
 
       # Same major version as the runtime Stream Deck runs the plugin with (manifest "Nodejs").
       - uses: actions/setup-node@v7
@@ -24,26 +32,19 @@ jobs:
           node-version: 24
 
       - name: Build typer.exe and the plugin package
+        id: build
         shell: pwsh
-        run: ./build.ps1
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { ./build.ps1 -Base $env:GITHUB_REF_NAME.TrimStart('v') }
+          else { ./build.ps1 }
 
       - name: Test
         shell: pwsh
         run: node --test (Get-ChildItem test/*.test.js).FullName
 
-      - name: Check the tag matches the manifest version
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        run: |
-          $manifest = (Get-Content com.local.crcmacros.sdPlugin/manifest.json -Raw | ConvertFrom-Json).Version
-          $tag = '${{ github.ref_name }}'.TrimStart('v')
-          if ($manifest -ne $tag -and $manifest -ne "$tag.0") {
-            throw "Tag v$tag doesn't match manifest Version $manifest. Bump manifest.json before tagging."
-          }
-
       - uses: actions/upload-artifact@v7
         with:
-          name: CRC-Macros
+          name: CRC-Macros-${{ steps.build.outputs.version }}
           path: CRC-Macros.streamDeckPlugin
           if-no-files-found: error
 
@@ -56,13 +57,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: CRC-Macros
+          name: CRC-Macros-${{ needs.build.outputs.version }}
 
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: >
           gh release create "$GITHUB_REF_NAME" CRC-Macros.streamDeckPlugin
           --repo "$GITHUB_REPOSITORY"
           --title "CRC Macros $GITHUB_REF_NAME"
+          --notes "Plugin version $VERSION. Download CRC-Macros.streamDeckPlugin and double-click it to install."
           --generate-notes

@@ -3,7 +3,7 @@
   "Name": "CRC Macros",
   "Author": "local",
   "Description": "Stream Deck macros for VATSIM CRC: pick a handoff TCP with a dial (auto-filled from CRC and the vNAS live feed), and keys that bring the STARS window to the front and type HO, PO or any fixed text.",
-  "Version": "3.0.0.0",
+  "Version": "0.0.0.0",
   "SDKVersion": 2,
   "CodePath": "bin/plugin.js",
   "Icon": "imgs/plugin",

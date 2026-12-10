@@ -88,7 +88,9 @@ Download `CRC-Macros.streamDeckPlugin` from the latest [GitHub Release](../../re
 
 Every push to `main` is also built and tested by GitHub Actions on a Windows runner (`.github/workflows/build.yml`); the package is attached to each run as the `CRC-Macros` artifact.
 
-To release a version: bump `Version` in `manifest.json` (e.g. `3.1.0.0`), commit, then tag and push (`git tag v3.1.0 && git push origin v3.1.0`). The workflow builds, tests, checks that the tag matches the manifest, and publishes the Release.
+To release a version, tag and push: `git tag v0.2.0; git push origin v0.2.0`. The workflow builds, tests and publishes the Release.
+
+**Versions are never edited by hand.** `manifest.json` keeps the placeholder `0.0.0.0`; `build.ps1` writes `<latest v* tag>.<UTC stamp yyDDDHHmm>` into the packaged copy only, e.g. `v0.2.0` built 2026-12-10 12:01 UTC → `0.2.0.263441201`. The stamp always increases, so every build installs over the previous one, and a release is newer than anything built before it. Versions stay `0.x` until the first public release, `v1.0.0`.
 
 To build locally instead:
 
@@ -131,4 +133,4 @@ Requirements:
   - Since 2.1.0 the strip is one full-size image, replaced in one piece.
   - The plugin also re-sends the strip 0.4 s and 1.5 s after a dial appears, and forces a full redraw every 30 s.
   - The Stream Deck app's preview isn't proof; check the deck itself.
-- **Changes don't install:** Stream Deck skips an install whose version matches the installed one. Bump `Version` in `manifest.json` before rebuilding.
+- **A build doesn't install ("already installed"):** Stream Deck refuses a package whose version isn't higher than the installed one. Every build gets a newer UTC stamp, so this means the base went down: either the tag isn't in your clone (`git fetch --tags`), or the installed copy came from a higher version line.

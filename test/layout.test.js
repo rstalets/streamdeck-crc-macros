@@ -27,6 +27,13 @@ test("layout is one full-size image with a default picture", () => {
   assert.ok(fs.existsSync(path.join(PLUGIN, canvas.value)), `${canvas.value} is missing`);
 });
 
+test("manifest Version stays the 0.0.0.0 placeholder (build.ps1 stamps the packaged copy)", () => {
+  const raw = fs.readFileSync(path.join(PLUGIN, "manifest.json"), "utf8");
+  assert.equal(manifest.Version, "0.0.0.0");
+  assert.equal(raw.split('"Version": "0.0.0.0"').length - 1, 1, 'build.ps1 needs exactly one literal "Version": "0.0.0.0"');
+  assert.notEqual(raw.charCodeAt(0), 0xfeff, "manifest.json must not start with a BOM");
+});
+
 test("manifest points at this layout", () => {
   const dial = manifest.Actions.find((a) => a.UUID.endsWith(".dial"));
   assert.equal(dial.Encoder.layout, "layouts/strip.json");

@@ -31,8 +31,9 @@ To install, run `Start-Process .\CRC-Macros.streamDeckPlugin` in the user's term
 
 ## Release rules
 
-- **Releases come from CI, not this machine.** `.github/workflows/build.yml` builds and tests on `windows-latest` for every push and PR. A `v*` tag also publishes a GitHub Release with `CRC-Macros.streamDeckPlugin` attached. The tag must match `manifest.json` `Version` (`v3.1.0` ↔ `3.1.0.0`) or the release fails. Local `build.ps1` is for trying a change on the deck before releasing.
-- **Bump `Version` in `manifest.json` for every install.** Stream Deck silently skips ("already installed") a package whose version matches the installed one.
+- **Releases come from CI, not this machine.** `.github/workflows/build.yml` builds and tests on `windows-latest` for every push and PR. A `v*` tag also publishes a GitHub Release with `CRC-Macros.streamDeckPlugin` attached. Local `build.ps1` is for trying a change on the deck before releasing.
+- **Never edit `Version` in `manifest.json`.** It stays `"Version": "0.0.0.0"` (a test guards this). `build.ps1` writes `<latest v* tag>.<UTC yyDDDHHmm>` into the packaged copy only, e.g. `0.2.0.263441201`. `-Base x.y.z` overrides the tag part. The stamp keeps every build newer than the last.
+- **Stream Deck won't install a lower version** (it logs `AlreadyInstalled`). Versions are `0.x` until the first public release, `v1.0.0`. Never create a tag that sorts below the installed version.
 - **Keep `manifest.json` UTF-8 without a BOM.** Windows PowerShell 5.1 `Set-Content -Encoding utf8` adds one. Use `[IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding $false))` or edit the file directly.
 - **Changing the plugin UUID or any action UUID orphans every placed key.** Don't do it casually.
 - **Ask before installing or restarting Stream Deck if the owner might be on position.** Installing restarts the plugin.
