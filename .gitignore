@@ -1,4 +1,4 @@
 # Build outputs (run build.ps1)
 *.streamDeckPlugin
-com.local.crcmacros.sdPlugin/bin/typer.exe
+com.ryanstalets.crcmacros.sdPlugin/bin/typer.exe
 *.log

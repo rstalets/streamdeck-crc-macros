@@ -8,11 +8,11 @@
 # accepts every new build, and a release is always newer than any build made before it.
 # yyDDDHHmm keeps the number under 2,147,483,647 in case Stream Deck reads it as a 32-bit int.
 param(
-    [string]$Base  # override the first three numbers, e.g. -Base 3.1.0
+    [string]$Base  # override the first three numbers, e.g. -Base 0.2.0
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$name = 'com.local.crcmacros.sdPlugin'
+$name = 'com.ryanstalets.crcmacros.sdPlugin'
 $plug = Join-Path $root $name
 $out  = Join-Path $root 'CRC-Macros.streamDeckPlugin'
 $placeholder = '"Version": "0.0.0.0"'

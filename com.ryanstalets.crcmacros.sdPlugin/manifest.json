@@ -1,7 +1,7 @@
 {
-  "UUID": "com.local.crcmacros",
+  "UUID": "com.ryanstalets.crcmacros",
   "Name": "CRC Macros",
-  "Author": "local",
+  "Author": "ryanstalets",
   "Description": "Stream Deck macros for VATSIM CRC: pick a handoff TCP with a dial (auto-filled from CRC and the vNAS live feed), and keys that bring the STARS window to the front and type HO, PO or any fixed text.",
   "Version": "0.0.0.0",
   "SDKVersion": 2,
@@ -14,7 +14,7 @@
   "Software": { "MinimumVersion": "6.5" },
   "Actions": [
     {
-      "UUID": "com.local.crcmacros.dial",
+      "UUID": "com.ryanstalets.crcmacros.dial",
       "Name": "TCP Selector (dial)",
       "Tooltip": "Rotate to choose a handoff TCP. Press the dial to type it.",
       "Icon": "imgs/action-dial",
@@ -32,7 +32,7 @@
       "SupportedInMultiActions": false
     },
     {
-      "UUID": "com.local.crcmacros.key",
+      "UUID": "com.ryanstalets.crcmacros.key",
       "Name": "HO (type selected TCP)",
       "Tooltip": "Types the TCP currently selected on the TCP Selector dial.",
       "Icon": "imgs/action-key",
@@ -42,7 +42,7 @@
       "SupportedInMultiActions": true
     },
     {
-      "UUID": "com.local.crcmacros.po",
+      "UUID": "com.ryanstalets.crcmacros.po",
       "Name": "PO (type selected TCP + *)",
       "Tooltip": "Types the TCP selected on the TCP Selector dial followed by * (point out), e.g. 5W*.",
       "Icon": "imgs/action-po",
@@ -52,7 +52,7 @@
       "SupportedInMultiActions": true
     },
     {
-      "UUID": "com.local.crcmacros.type",
+      "UUID": "com.ryanstalets.crcmacros.type",
       "Name": "Type in STARS",
       "Tooltip": "Brings CRC's STARS window to the front, then types this key's text (e.g. *T, or {SHIFT+F3} for RUN DOWN).",
       "Icon": "imgs/action-type",
@@ -62,7 +62,7 @@
       "SupportedInMultiActions": true
     },
     {
-      "UUID": "com.local.crcmacros.typehere",
+      "UUID": "com.ryanstalets.crcmacros.typehere",
       "Name": "Type in Current Window",
       "Tooltip": "Types this key's text into whatever window has focus, without switching to STARS first.",
       "Icon": "imgs/action-typehere",

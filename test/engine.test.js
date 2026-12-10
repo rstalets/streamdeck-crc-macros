@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Engine } = require("../com.local.crcmacros.sdPlugin/bin/engine");
-const { positionIdForCallsign } = require("../com.local.crcmacros.sdPlugin/bin/roster");
+const { Engine } = require("../com.ryanstalets.crcmacros.sdPlugin/bin/engine");
+const { positionIdForCallsign } = require("../com.ryanstalets.crcmacros.sdPlugin/bin/roster");
 
 const artcc = require("./fixtures/ZLA.json");
 const busy = require("./fixtures/feed-busy.json");

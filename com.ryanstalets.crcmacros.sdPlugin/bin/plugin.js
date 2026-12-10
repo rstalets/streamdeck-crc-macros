@@ -1,4 +1,4 @@
-// CRC Macros - Stream Deck plugin (com.local.crcmacros)
+// CRC Macros - Stream Deck plugin (com.ryanstalets.crcmacros)
 // Dial: rotate to pick a TCP, press to type it, tap the strip to go back to the first.
 // Key ("HO"): types whatever TCP the dial has selected.
 // Key ("PO"): types the selected TCP followed by "*" (point out).
@@ -25,11 +25,11 @@ const log = (m) => {
   } catch {}
 };
 
-const DIAL = "com.local.crcmacros.dial";
-const KEY = "com.local.crcmacros.key";
-const PO = "com.local.crcmacros.po";
-const TYPE = "com.local.crcmacros.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
-const TYPE_HERE = "com.local.crcmacros.typehere"; // "Type in Current Window": same, but no STARS focus
+const DIAL = "com.ryanstalets.crcmacros.dial";
+const KEY = "com.ryanstalets.crcmacros.key";
+const PO = "com.ryanstalets.crcmacros.po";
+const TYPE = "com.ryanstalets.crcmacros.type";      // "Type in STARS": fixed text per key (e.g. *T, {SHIFT+F3})
+const TYPE_HERE = "com.ryanstalets.crcmacros.typehere"; // "Type in Current Window": same, but no STARS focus
 const FIXED_TEXT = new Set([TYPE, TYPE_HERE]);     // keys with their own text setting
 const KEY_HEADERS = { [KEY]: "HO", [PO]: "PO" }; // keypad actions and the label drawn on them
 const SUFFIX = { [PO]: "*" };                   // extra text typed after the TCP

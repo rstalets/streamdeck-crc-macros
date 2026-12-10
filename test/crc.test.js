@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseLogs } = require("../com.local.crcmacros.sdPlugin/bin/crc");
+const { parseLogs } = require("../com.ryanstalets.crcmacros.sdPlugin/bin/crc");
 
 const L = (t, msg) => `2026-12-09 ${t}.000 -06:00 [INF] ${msg}`;
 const STARTUP = L("19:59:33", "CRC version 2.18.3 starting up");

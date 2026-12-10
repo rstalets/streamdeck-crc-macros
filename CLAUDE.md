@@ -1,12 +1,12 @@
 # CRC Macros
 
-Stream Deck plugin (`com.local.crcmacros`) for VATSIM controlling in CRC. Keys focus CRC's STARS window and type commands; a dial picks handoff TCPs, auto-filled from CRC's files plus the vNAS live feed. See README.md for user-facing behaviour.
+Stream Deck plugin (`com.ryanstalets.crcmacros`) for VATSIM controlling in CRC. Keys focus CRC's STARS window and type commands; a dial picks handoff TCPs, auto-filled from CRC's files plus the vNAS live feed. See README.md for user-facing behaviour.
 
 The owner controls on VATSIM (ZLA) and plays games with anti-cheat. **No AutoHotKey, no keyboard hooks, no long-running background processes.** Keystrokes come only from `typer.exe`, which runs per key press and exits.
 
 ## Layout
 
-- `com.local.crcmacros.sdPlugin/`: the plugin as installed. The folder name must equal the manifest `UUID` + `.sdPlugin`.
+- `com.ryanstalets.crcmacros.sdPlugin/`: the plugin as installed. The folder name must equal the manifest `UUID` + `.sdPlugin`.
   - `bin/plugin.js`: Stream Deck WebSocket wiring and rendering.
   - `bin/engine.js`: auto/manual list, selection, status.
   - `bin/crc.js`: CRC logs, profiles, ARTCC data.
